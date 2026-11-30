@@ -7,7 +7,7 @@ import ResumoRespostas from '../components/ResumoRespostas.jsx'
 import { DIMENSOES, SATISFACAO } from '../lib/config.js'
 import GraficoEvolucao from '../components/GraficoEvolucao.jsx'
 import RespostasPublicas from '../components/RespostasPublicas.jsx'
-import ColabAoVivo from '../components/ColabAoVivo.jsx'
+import ColabPagina from '../components/ColabPagina.jsx'
 import HeroColab from '../components/HeroColab.jsx'
 import { useColabAoVivo } from '../lib/colabPublico.js'
 import './painelPublico.css'
@@ -23,7 +23,17 @@ export default function PainelPublico({ logado = false }) {
   const [erro, setErro] = useState(false)
   const [modo, setModo] = useState('adesao') // adesao | alunos
   const [aberto, setAberto] = useState({})
-  const [topo, setTopo] = useState('alunos') // alunos | colab
+  const [topo, setTopoEstado] = useState(() => (new URLSearchParams(location.search).get('aba') === 'adm' ? 'colab' : 'alunos')) // alunos | colab
+  // A aba fica no endereço (?aba=adm) para dar para compartilhar o link direto da página de Docentes e ADM
+  const setTopo = (t) => {
+    setTopoEstado(t)
+    const u = new URL(location.href)
+    if (t === 'colab') u.searchParams.set('aba', 'adm')
+    else u.searchParams.delete('aba')
+    history.replaceState(null, '', u)
+  }
+  const ehColab = topo === 'colab'
+  const vai = (id) => (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }) }
   const colab = useColabAoVivo()
   const [resumo, setResumo] = useState(null)
   useEffect(() => { carregarResumoPublico().then(setResumo).catch(() => {}) }, [])
@@ -65,14 +75,26 @@ export default function PainelPublico({ logado = false }) {
             <a className="pp-bt pp-lima" href={entrar}>Área do coordenador · Entrar</a>
           </div>
           <nav className="pp-menu" aria-label="Seções">
+            {ehColab ? (
+              <>
+                <a href="?" onClick={(e) => { e.preventDefault(); setTopo('alunos') }}>← CPA dos alunos</a>
+                <a href="#responder" onClick={vai('responder')}>Responder</a>
+                <a href="#placar-colab" onClick={vai('placar-colab')}>Docentes x ADM</a>
+                <a href="#colaboradores" onClick={vai('colaboradores')}>Por eixo</a>
+                <a href="#notas-colab" onClick={vai('notas-colab')}>Melhores e piores</a>
+              </>
+            ) : (
+              <>
             <a href="#ao-vivo" onClick={(e) => { e.preventDefault(); document.getElementById('ao-vivo')?.scrollIntoView({ behavior: 'smooth' }) }}>Ranking dos cursos</a>
             {av?.dados?.evolucao?.length > 0 && <a href="#evolucao" onClick={(e) => { e.preventDefault(); document.getElementById('evolucao')?.scrollIntoView({ behavior: 'smooth' }) }}>Evolução</a>}
             {d?.respostas?.perguntas?.length > 0 && <a href="#respostas" onClick={(e) => { e.preventDefault(); document.getElementById('respostas')?.scrollIntoView({ behavior: 'smooth' }) }}>O que os alunos dizem</a>}
             {resumo && Object.keys(resumo).length > 0 && <a href="#participacao" onClick={(e) => { e.preventDefault(); document.getElementById('participacao')?.scrollIntoView({ behavior: 'smooth' }) }}>Participação</a>}
             <a href="#placar" onClick={(e) => { e.preventDefault(); document.getElementById('placar')?.scrollIntoView({ behavior: 'smooth' }) }}>Placar por modelo de oferta</a>
             {temHist && <a href="#historico" onClick={(e) => { e.preventDefault(); document.getElementById('historico')?.scrollIntoView({ behavior: 'smooth' }) }}>Resultados {hist.ciclo}</a>}
-            <a href="#colaboradores" onClick={(e) => { e.preventDefault(); document.getElementById('colaboradores')?.scrollIntoView({ behavior: 'smooth' }) }}>Docentes e ADM <span className="cv-tag">ao vivo</span></a>
+            <a href="?aba=adm" onClick={(e) => { e.preventDefault(); setTopo('colab'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Docentes e ADM <span className="cv-tag">ao vivo</span></a>
             <a href="#acao" onClick={(e) => { e.preventDefault(); document.getElementById('acao')?.scrollIntoView({ behavior: 'smooth' }) }}>Do resultado à ação</a>
+                        </>
+            )}
           </nav>
         </div>
       </header>
@@ -80,6 +102,18 @@ export default function PainelPublico({ logado = false }) {
       <section className="pp-hero">
         <div className="pp-w pp-hero-g">
           <div>
+            {ehColab ? (
+              <>
+                <span className="pp-selo"><i />CPA {colab?.ciclo || ''} · Docentes e Administrativo</span>
+                <h1>A voz de quem <span>faz a UniFECAF</span>, ao vivo.</h1>
+                <p className="pp-l">Quantos docentes e colaboradores do administrativo já avaliaram, quem está na frente e o que está melhor e pior avaliado.</p>
+                <div className="pp-ctas">
+                  <a className="pp-bt pp-lima" href="#responder" onClick={vai('responder')}>Responder a avaliação</a>
+                  <a className="pp-bt" href="#placar-colab" onClick={vai('placar-colab')}>Ver o placar</a>
+                </div>
+              </>
+            ) : (
+              <>
             {av && <span className="pp-selo"><i />CPA {av.ciclo} em andamento</span>}
             <h1>A voz da comunidade <span>acadêmica</span>, em números.</h1>
             <p className="pp-l">Quantos alunos já responderam, os cursos que mais participam e o que cada coordenação faz com as respostas.</p>
@@ -87,6 +121,8 @@ export default function PainelPublico({ logado = false }) {
               <a className="pp-bt pp-lima" href="#ao-vivo" onClick={(e) => { e.preventDefault(); document.getElementById('ao-vivo')?.scrollIntoView({ behavior: 'smooth' }) }}>Ver o ranking dos cursos</a>
               <a className="pp-bt" href={entrar}>Entrar no Portal</a>
             </div>
+              </>
+            )}
           </div>
           <div className="pp-vivo">
             <div className="hc-abas" role="tablist" aria-label="Quem está avaliando">
@@ -127,8 +163,14 @@ export default function PainelPublico({ logado = false }) {
           </div>
         </div>
       </section>
+      {ehColab ? (
+        <>
+          <div className="pp-faixa">Docentes e Administrativo: a avaliação institucional está aberta · anônima, leva poucos minutos.</div>
+          <ColabPagina d={colab} />
+        </>
+      ) : (
+      <>
       <div className="pp-faixa">Ainda dá tempo! A avaliação da CPA ainda está disponível no UniFECAF ONE · responda e faça a sua voz virar ação.</div>
-      <ColabAoVivo d={colab} />
 
       {g && (
         <>
@@ -285,6 +327,8 @@ export default function PainelPublico({ logado = false }) {
           </div>
         </div>
       </section>
+      </>
+      )}
       <footer className="pp-rodape"><div className="pp-w"><span>CPA UniFECAF · Comissão Própria de Avaliação</span><span>Seu sonho, nossa meta!</span></div></footer>
     </div>
   )
