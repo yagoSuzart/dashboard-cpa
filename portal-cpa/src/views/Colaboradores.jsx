@@ -2,7 +2,7 @@
 // Só Gestor(a) Técnico(a), Coordenação da CPA e Pró-Reitoria veem (o banco também garante isso).
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  GERE_COLAB, MIN_GRUPO, PUBLICOS, atualizarCampanha, carregarAuditoria, carregarRespostas, contarRespostas, estadoCampanha, instrumentoDe, zerarRespostas,
+  ESCALAS_COLAB, GERE_COLAB, MIN_GRUPO, NAO_SEI, PUBLICOS, atualizarCampanha, carregarAuditoria, carregarRespostas, contarRespostas, estadoCampanha, instrumentoDe, zerarRespostas,
   comentarioDoBloco, criarCampanha, csvRespostas, linkDaCampanha, listarCampanhas, mediaDeGrupo, perguntasFechadas, resumoPergunta,
 } from '../lib/colaboradores.js'
 import { fmtInt, fmtNota } from '../lib/cpa.js'
@@ -106,14 +106,20 @@ function Resultados({ camp }) {
   const [erro, setErro] = useState(null)
   const [pub, setPub] = useState('')
   const [verComent, setVerComent] = useState('')
+  const [atualizado, setAtualizado] = useState(null)
+  const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
     let vivo = true
-    carregarRespostas(camp.id).then((r) => vivo && setResp(r)).catch((e) => vivo && setErro(e))
+    const puxar = () => carregarRespostas(camp.id).then((r) => { if (vivo) { setResp(r); setAtualizado(new Date()) } }).catch((e) => vivo && setErro(e))
+    puxar()
+    // Ao vivo: busca as respostas novas a cada minuto
+    const t = setInterval(puxar, 60 * 1000)
     return () => {
       vivo = false
+      clearInterval(t)
     }
-  }, [camp.id])
+  }, [camp.id, recarga])
 
   const lista = useMemo(() => (resp || []).filter((r) => !pub || r.publico === pub), [resp, pub])
   if (erro) return <Erro erro={erro} />
@@ -146,6 +152,8 @@ function Resultados({ camp }) {
           ))}
         </div>
         <span style={{ flex: 1 }} />
+        {atualizado && <span className="small muted">Atualiza sozinho a cada minuto · {atualizado.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
+        <button className="btn sm" onClick={() => setRecarga((x) => x + 1)}>Atualizar agora</button>
         {lista.length > 0 && <button className="btn sm" onClick={baixar}>Baixar respostas (CSV, anônimo)</button>}
       </div>
 
@@ -167,6 +175,7 @@ function Resultados({ camp }) {
             <BlocoResultado key={b.id} inst={inst} bloco={b} lista={lista} pub={pub} />
           ))}
           <Comentarios inst={inst} lista={lista} filtro={verComent} setFiltro={setVerComent} />
+          <UmaAUma inst={inst} lista={lista} />
         </>
       )}
     </>
@@ -269,6 +278,61 @@ function Comentarios({ inst, lista, filtro, setFiltro }) {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+/* ---------------- cada avaliação, uma a uma ---------------- */
+// Anônimo: só o público e o dia (sem horário, para ninguém ser reconhecido pelo momento em que respondeu)
+function UmaAUma({ inst, lista }) {
+  const [aberta, setAberta] = useState(null)
+  const [mostrar, setMostrar] = useState(20)
+  const ordem = [...lista].reverse()
+  const rotulo = (escala, v) => {
+    if (v == null) return '—'
+    if (v === NAO_SEI) return ESCALAS_COLAB[escala]?.na || 'Não sei'
+    return String(v)
+  }
+  return (
+    <section className="card">
+      <div className="card-h"><div className="t"><h2>Avaliação por avaliação ({fmtInt(lista.length)})</h2><p className="muted small">Cada avaliação enviada, como chegou: notas e comentários sem nenhuma alteração. Anônimas: só aparecem o público e o dia.</p></div></div>
+      <ul className="cb-uma">
+        {ordem.slice(0, mostrar).map((r, i) => {
+          const n = lista.length - i
+          const fech = perguntasFechadas(inst, r.publico)
+          const ab = aberta === r.id
+          const coms = Object.entries(r.abertas || {})
+          return (
+            <li key={r.id}>
+              <button className="cb-uma-cab" onClick={() => setAberta(ab ? null : r.id)} aria-expanded={ab}>
+                <b>#{n}</b> <span>{PUBLICOS[r.publico]?.t}</span> <span className="muted small">{new Date(r.criado_em).toLocaleDateString('pt-BR')}</span>
+                <span className="muted small">· satisfação geral {r.notas?.[inst.final.nps.id] ?? '—'}/10 · {coms.length} {coms.length === 1 ? 'comentário' : 'comentários'}</span>
+                <span className="spacer" /><span>{ab ? '▲' : '▼'}</span>
+              </button>
+              {ab && (
+                <div className="cb-uma-corpo">
+                  <table className="tabela cb-tabela">
+                    <tbody>
+                      {fech.map((p) => <tr key={p.id}><td className="small">{p.texto}</td><td className="n"><b>{rotulo(p.escala, r.notas?.[p.id])}</b></td></tr>)}
+                      <tr><td className="small">{inst.final.nps.texto}</td><td className="n"><b>{r.notas?.[inst.final.nps.id] ?? '—'}</b></td></tr>
+                    </tbody>
+                  </table>
+                  {coms.length > 0 && (
+                    <ul className="cb-coment">
+                      {coms.map(([k, t]) => {
+                        const b = inst.blocos.find((x) => comentarioDoBloco(x) === k)
+                        const a = inst.final.abertas.find((x) => x.id === k)
+                        return <li key={k}><p>{String(t)}</p><span className="small muted">{b ? 'Eixo ' + b.eixo + ' · ' + b.titulo : a?.texto || k}</span></li>
+                      })}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {ordem.length > mostrar && <button className="btn sm" onClick={() => setMostrar((m) => m + 50)}>Ver mais ({fmtInt(ordem.length - mostrar)} restantes)</button>}
     </section>
   )
 }
