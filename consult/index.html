@@ -704,7 +704,14 @@ function statusReconhecimento(c){
   return null;
 }
 /* Campos derivados usados na tabela, filtros, exportação e busca */
+/* Situação e-MEC dos polos: a planilha de origem tem o mesmo texto digitado com
+   maiúsculas/minúsculas misturadas ("em atiVIDADE NO E-MEC ATIVO"). Padroniza aqui. */
+const SITUACAO_POLO={'EM ATIVIDADE NO E-MEC ATIVO':'Em atividade no e-MEC','PENDENTE MEMORIAL':'Pendente memorial','PENDENTE CONTRATO INICIAL':'Pendente contrato inicial'};
 function enrich(f,r){
+  if(f.kind==='polo'&&r.situacao_emec){
+    const k=clean(r.situacao_emec).toUpperCase();
+    r.situacao_emec=SITUACAO_POLO[k]||k.charAt(0)+k.slice(1).toLowerCase();
+  }
   if(f.kind==='curso'){
     const atos=parseAtos(r.portaria_autorizacao);const u=ultimoAto(atos);
     r.__atos=atos;r.__ultimo=u;r.__tipo=u?u.tipo:null;
@@ -746,7 +753,7 @@ function cellHtml(r,col){
     return `<td class="c-main">${esc(clean(v))||DASH}${ext}${sub}</td>`;
   }
   if(key==='link_curso_emec'){const u=safeUrl(v);return `<td>${u?`<a class="link-chip" href="${esc(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${icon('ext')}e-MEC</a>`:DASH}</td>`}
-  if(key==='situacao_emec')return `<td>${isBlank(v)?DASH:`<span class="tag ${/ATIVO|ATIVIDADE/i.test(v)?'ok':'warn'}">${esc(v)}</span>`}</td>`;
+  if(key==='situacao_emec')return `<td>${isBlank(v)?DASH:`<span class="tag ${/^pendente/i.test(v)?'warn':'ok'}">${esc(v)}</span>`}</td>`;
   return `<td>${isBlank(v)?DASH:esc(v)}</td>`;
 }
 function field(label,value,html=false){return `<div class="field"><div class="k">${esc(label)}</div><div class="v">${html?value:(isBlank(value)?DASH:esc(clean(value)))}</div></div>`}
@@ -840,12 +847,15 @@ async function loadFeatured(f,token){
 function populateDropdowns(f){
   if(!f.dropdownFilters){dropdownFiltersWrap.innerHTML='';return}
   dropdownFiltersWrap.innerHTML=f.dropdownFilters.map(d=>{
-    const values=[...new Set(currentRows.map(r=>clean(r[d.key])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    const groups=new Map();
+    currentRows.forEach(r=>{const v=clean(r[d.key]);if(!v)return;const k=fold(v);const g=groups.get(k)||new Map();g.set(v,(g.get(v)||0)+1);groups.set(k,g)});
+    // de cada grupo, exibe a grafia mais usada
+    const values=[...groups.values()].map(g=>[...g.entries()].sort((a,b)=>b[1]-a[1])[0][0]).sort((a,b)=>a.localeCompare(b,'pt-BR'));
     return `<select id="dd_${esc(d.key)}" aria-label="${esc(d.label)}"><option value="">${esc(d.label)}: todas</option>${values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`;
   }).join('');
   f.dropdownFilters.forEach(d=>$('dd_'+d.key).addEventListener('change',e=>{e.target.classList.toggle('on',!!e.target.value);currentPage=1;applyFilterAndRender()}));
 }
-function setDropdown(key,value){const el=$('dd_'+key);if(!el)return false;el.value=value;el.classList.toggle('on',!!value);return el.value===value}
+function setDropdown(key,value){const el=$('dd_'+key);if(!el)return false;if(value){const o=[...el.options].find(o=>fold(o.value)===fold(value));if(o)value=o.value}el.value=value;el.classList.toggle('on',!!value);return el.value===value}
 function applyFilterAndRender(){
   const f=currentFilter,raw=(searchInput.value||'').trim(),tokens=fold(raw).split(/\s+/).filter(Boolean);
   let rows=currentRows;
@@ -853,7 +863,7 @@ function applyFilterAndRender(){
     rows=rows.filter(r=>{const blob=fold(f.searchFields.map(k=>r[k]??'').join(' '));return tokens.every(t=>blob.includes(t))});
   }
   let anyDd=false;
-  (f.dropdownFilters||[]).forEach(d=>{const el=$('dd_'+d.key);if(el?.value){anyDd=true;rows=rows.filter(r=>clean(r[d.key])===el.value)}});
+  (f.dropdownFilters||[]).forEach(d=>{const el=$('dd_'+d.key);if(el?.value){anyDd=true;{const k=fold(el.value);rows=rows.filter(r=>fold(clean(r[d.key]))===k)}}});
   $('clearFiltersBtn').classList.toggle('hidden',!(anyDd||raw));
   lastFilteredRows=rows;
   panelMeta.textContent=`${rows.length} de ${currentRows.length} registro${currentRows.length===1?'':'s'}${f.clickable?' · clique para ver a ficha':''}`;
