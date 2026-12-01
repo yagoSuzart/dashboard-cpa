@@ -705,12 +705,11 @@ function statusReconhecimento(c){
 }
 /* Campos derivados usados na tabela, filtros, exportação e busca */
 /* Situação e-MEC dos polos: a planilha de origem tem o mesmo texto digitado com
-   maiúsculas/minúsculas misturadas ("em atiVIDADE NO E-MEC ATIVO"). Padroniza aqui. */
-const SITUACAO_POLO={'EM ATIVIDADE NO E-MEC ATIVO':'Em atividade no e-MEC','PENDENTE MEMORIAL':'Pendente memorial','PENDENTE CONTRATO INICIAL':'Pendente contrato inicial'};
+   maiúsculas/minúsculas misturadas ("em atiVIDADE NO E-MEC ATIVO"). Padroniza em
+   CAIXA ALTA, como no e-MEC: "EM ATIVIDADE NO E-MEC ATIVO". */
 function enrich(f,r){
   if(f.kind==='polo'&&r.situacao_emec){
-    const k=clean(r.situacao_emec).toUpperCase();
-    r.situacao_emec=SITUACAO_POLO[k]||k.charAt(0)+k.slice(1).toLowerCase();
+    r.situacao_emec=clean(r.situacao_emec).toUpperCase();
   }
   if(f.kind==='curso'){
     const atos=parseAtos(r.portaria_autorizacao);const u=ultimoAto(atos);

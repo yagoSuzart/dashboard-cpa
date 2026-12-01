@@ -1,8 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// Baseada na versão 2 em produção (01/12/2026). Única mudança: CORS — responde ao
-// preflight (OPTIONS) sem sincronizar e devolve os cabeçalhos que o navegador exige
-// para o botão "Atualizar base" (aba Polos EAD) ler o resultado.
+// Versão 4 (01/12/2026), sobre a versão 2:
+//  - CORS: responde ao preflight (OPTIONS) sem sincronizar e devolve os cabeçalhos que o
+//    navegador exige para o botão "Atualizar base" (aba Polos EAD) ler o resultado.
+//  - "Situação e-MEC" gravada padronizada em CAIXA ALTA ("EM ATIVIDADE NO E-MEC ATIVO"):
+//    a planilha tem o mesmo texto digitado com maiúsculas/minúsculas misturadas.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -99,7 +101,7 @@ Deno.serve(async (req: Request) => {
       const linkDash = cell(r, 14); // coluna O
       if (!nome || vinculo !== "POLO" || !status) continue;
       const statusNorm = status.trim().toUpperCase();
-      const situacaoNorm = (situacao || "").trim().toUpperCase();
+      const situacaoNorm = (situacao || "").replace(/\s+/g, " ").trim().toUpperCase();
       if (statusNorm !== "ATIVO" || !VALID_SITUACAO.has(situacaoNorm)) continue;
       const key = `${nome.trim()}|${(cnpj || "").trim()}`;
       if (seen.has(key)) continue;
@@ -110,7 +112,7 @@ Deno.serve(async (req: Request) => {
         uf,
         regiao: uf ? UF_TO_REGIAO[uf] ?? null : null,
         cnpj,
-        situacao_emec: situacao,
+        situacao_emec: situacaoNorm,
         link_pasta_drive: linkDash && linkDash.startsWith("http") ? linkDash : null,
         raw_data: JSON.stringify({ origem: "sync-automatico", sincronizado_em: new Date().toISOString() }),
       });
