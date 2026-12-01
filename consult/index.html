@@ -92,11 +92,32 @@ header.top{position:relative;z-index:2;background:linear-gradient(115deg,var(--n
 .gs-chip:hover,.gs-chip.active{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
 
 .top-actions{display:flex;align-items:center;gap:10px;justify-self:end}
-.sync-pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#DBE4F0;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);white-space:nowrap;max-width:270px;overflow:hidden;text-overflow:ellipsis}
-.sync-pill .sdot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(23,164,96,.25);flex:none}
-.sync-pill.warn .sdot{background:var(--yellow);box-shadow:0 0 0 3px rgba(242,203,10,.25)}
-.sync-pill.manual .sdot{background:#9FB1C9;box-shadow:none}
-.sync-pill.warn{color:#FFE9A3;cursor:help}
+.status{position:relative}
+.status-chip{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px 0 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;text-align:left;transition:background .15s}
+.status-chip:hover,.status.open .status-chip{background:rgba(255,255,255,.14)}
+.status-chip .chev{width:14px;height:14px;color:#9FB1C9;transition:transform .15s}
+.status.open .status-chip .chev{transform:rotate(180deg)}
+.sdot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(23,164,96,.22);flex:none}
+.sdot.warn{background:var(--yellow);box-shadow:0 0 0 3px rgba(242,203,10,.22)}
+.sdot.manual{background:#9FB1C9;box-shadow:none}
+.st-txt{display:flex;flex-direction:column;line-height:1.15}
+.st-k{font:600 10px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#9FB1C9}
+.st-v{font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.status.warn .st-k{color:#F7DE6B}
+.status-pop{position:absolute;right:0;top:calc(100% + 8px);width:360px;max-width:calc(100vw - 24px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);display:none;overflow:hidden;z-index:60}
+.status.open .status-pop{display:block}
+.sp-head{padding:14px 16px 10px;font:700 14px var(--font-title);color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.sp-list{padding:0 8px 6px}
+.src{display:flex;gap:11px;padding:10px 8px;border-radius:10px}
+.src+.src{border-top:1px solid var(--line-soft)}
+.src .sdot{margin-top:5px}
+.src b{font-size:13.5px;color:var(--ink)}
+.src-tag{font:600 10px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:6px;background:var(--green-soft);color:var(--green-ink);vertical-align:1px}
+.src-tag.warn{background:var(--amber-soft);color:var(--amber-ink)}
+.src-tag.manual{background:var(--bg);color:var(--slate)}
+.src-d{font-size:12.5px;color:var(--slate);margin-top:3px;line-height:1.4}
+.src-r{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.sp-foot{padding:10px 16px 12px;border-top:1px solid var(--line-soft);background:#FAFBFD;font-size:11.5px;color:var(--slate);line-height:1.45}
 .btn-top{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);color:#fff;padding:8px 12px;border-radius:9px;font-weight:600;font-size:13px;white-space:nowrap}
 .btn-top:hover{background:rgba(255,255,255,.18)}
 .btn-top:disabled{opacity:.6;cursor:wait}
@@ -296,10 +317,15 @@ th.c-num{text-align:center!important}
 .rel-list button:hover{border-color:var(--theme);color:var(--theme)}
 
 /* Toast */
-.toast{position:fixed;right:20px;bottom:20px;z-index:200;max-width:420px;background:var(--navy-deep);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:var(--shadow-lg);font-size:13.5px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s}
+.toast{position:fixed;right:20px;bottom:20px;z-index:200;width:min(400px,calc(100vw - 32px));background:#fff;color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:13px 40px 13px 14px;box-shadow:0 16px 50px rgba(0,20,60,.22);font-size:13.5px;line-height:1.45;display:flex;gap:11px;align-items:flex-start;transform:translateY(16px);opacity:0;pointer-events:none;transition:.2s}
 .toast.show{transform:none;opacity:1;pointer-events:auto}
-.toast.warn{background:#5C4500}
-.toast.ok{background:#0B5A35}
+.toast .t-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--blue-soft);color:var(--blue)}
+.toast .t-ic .ico{width:16px;height:16px}
+.toast b{color:var(--navy)}
+.toast .t-sub{display:block;font-size:12px;color:var(--slate);margin-top:3px}
+.toast .t-x{position:absolute;right:8px;top:8px;border:0;background:transparent;color:var(--muted);padding:4px;border-radius:6px}
+.toast.ok{border-left-color:var(--green)}.toast.ok .t-ic{background:var(--green-soft);color:var(--green-ink)}
+.toast.warn{border-left-color:var(--yellow)}.toast.warn .t-ic{background:var(--amber-soft);color:var(--amber-ink)}
 
 /* Rodapé */
 footer{border-top:1px solid var(--line);background:#fff}
@@ -309,7 +335,7 @@ footer{border-top:1px solid var(--line);background:#fff}
 @media(max-width:1080px){.top-inner{grid-template-columns:auto 1fr;gap:12px 18px}.gsearch{grid-column:1/-1;grid-row:2;max-width:none}.top-actions{grid-row:1;grid-column:2}}
 @media(max-width:720px){
   .top-inner,.tabs,.hero-inner,main,.foot-inner{padding-left:16px;padding-right:16px}
-  .brand-tag{display:none}.sync-pill{display:none}.btn-top .lbl{display:none}
+  .brand-tag{display:none}.st-txt,.status-chip .chev{display:none}.status-chip{padding:0 12px}.btn-top .lbl{display:none}
   .hero-inner{padding-top:24px;padding-bottom:22px}.hero-art{display:none}
   .stat{min-width:calc(50% - 5px)}
   .kbd{display:none}
@@ -349,7 +375,18 @@ footer{border-top:1px solid var(--line);background:#fff}
       </div>
 
       <div class="top-actions">
-        <span class="sync-pill" id="syncPill"><span class="sdot"></span><span id="lastSync">Carregando…</span></span>
+        <div class="status" id="statusWrap">
+          <button class="status-chip" id="statusChip" type="button" aria-expanded="false" aria-controls="statusPop" title="Status das bases">
+            <span class="sdot manual" id="stDot"></span>
+            <span class="st-txt"><span class="st-k" id="stK">Status</span><span class="st-v" id="stV">Carregando…</span></span>
+            <svg class="ico chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="status-pop" id="statusPop" role="dialog" aria-label="Status das bases">
+            <div class="sp-head">Status das bases</div>
+            <div class="sp-list" id="spList"></div>
+            <div class="sp-foot">Atualização automática todos os dias às 6h e às 19h (horário de Brasília). Se uma atualização falhar, o Consult mantém os últimos dados lidos com sucesso.</div>
+          </div>
+        </div>
         <button class="btn-top" id="refreshBtn" type="button" title="Busca os dados mais recentes das planilhas">
           <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span class="lbl">Atualizar base</span>
@@ -472,6 +509,7 @@ const ICONS={
   chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
   copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z"/>',
   pdf:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>'
@@ -583,7 +621,13 @@ const DASH='<span class="dash">—</span>';
 function fmtDate(d){return d?d.toLocaleDateString('pt-BR'):''}
 function waLink(tel){const d=String(tel||'').replace(/\D/g,'');if(d.length<10)return '';return 'https://wa.me/'+(d.length<=11?'55'+d:d)}
 function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
-function toast(msg,type=''){const t=$('toast');t.className='toast show '+type;t.innerHTML=msg;clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),type==='warn'?9000:4500)}
+function toast(msg,type='',sub=''){
+  const t=$('toast');const ic=type==='warn'?'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>':type==='ok'?'<path d="M20 6 9 17l-5-5"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>';
+  t.className='toast show '+type;
+  t.innerHTML=`<span class="t-ic"><svg class="ico" viewBox="0 0 24 24">${ic}</svg></span><span>${msg}${sub?`<span class="t-sub">${sub}</span>`:''}</span><button class="t-x" type="button" aria-label="Fechar">${icon('x')}</button>`;
+  t.querySelector('.t-x').onclick=()=>t.classList.remove('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),type==='warn'?10000:5000);
+}
 
 /* =========================================================
    ATOS REGULATÓRIOS
@@ -1137,61 +1181,98 @@ document.addEventListener('keydown',e=>{
    Mostra, para a aba aberta, quando a base foi atualizada pela
    última vez COM SUCESSO e avisa se a última tentativa falhou.
    ========================= */
+const SYNC_SOURCES=[{key:'cursos_ativos',label:'Graduação'},{key:'pos_graduacao',label:'Pós-graduação'},{key:'polos_em_atividade',label:'Polos EAD'}];
+const fmtDH=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const fmtD=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
 async function loadSyncInfo(){
-  try{syncInfo=await sb('sync_log?select=synced_at,note&order=synced_at.desc&limit=80')}catch{syncInfo=[]}
+  try{syncInfo=await sb('sync_log?select=synced_at,note&order=synced_at.desc&limit=80')}catch{syncInfo=syncInfo||[]}
   renderSync();
 }
+/* Resultado de UMA execução (linha do sync_log) para uma base */
+function runResult(note,key){
+  const n=note||'';
+  if(new RegExp(`"${key}"\\s*:\\s*\\d+`).test(n))return {ok:true};
+  const m=n.match(new RegExp(`${key}:\\s*([^;]+)`));
+  return {ok:false,err:m?clean(m[1]).replace(/\s*—.*$/,''):''};
+}
+const runsFor=(key,list)=>(list||syncInfo||[]).filter(r=>key==='polos_em_atividade'?/Polos EAD/i.test(r.note||''):!/Polos EAD/i.test(r.note||''));
 function syncStatusFor(key){
   if(!syncInfo||!key)return null;
-  const isPolo=key==='polos_em_atividade';
-  const runs=syncInfo.filter(r=>isPolo?/Polos EAD/i.test(r.note||''):!/Polos EAD/i.test(r.note||''));
-  if(!runs.length)return null;
-  const okRe=new RegExp(`"${key}"\\s*:\\s*\\d+`);
-  const lastOk=runs.find(r=>okRe.test(r.note||''));
-  const last=runs[0];
-  const errM=(last.note||'').match(new RegExp(`${key}:\\s*([^;]+)`));
-  const failing=!okRe.test(last.note||'')&&(!!errM||/erro/i.test(last.note||''));
-  return {lastOk:lastOk?new Date(lastOk.synced_at):null,last:new Date(last.synced_at),failing,err:errM?clean(errM[1]):''};
+  const runs=runsFor(key);if(!runs.length)return null;
+  const lastOk=runs.find(r=>runResult(r.note,key).ok);
+  const last=runs[0],res=runResult(last.note,key);
+  return {lastOk:lastOk?new Date(lastOk.synced_at):null,last:new Date(last.synced_at),failing:!res.ok,err:res.err};
 }
 function renderSync(){
-  const pill=$('syncPill'),txt=$('lastSync'),f=currentFilter;
-  pill.classList.remove('warn','manual');pill.title='';
+  const f=currentFilter,wrap=$('statusWrap'),dot=$('stDot');
   if(!f)return;
-  if(!f.syncKey){pill.classList.add('manual');txt.textContent=f.external?'Consulta em site oficial':'Base cadastrada pelo Regulatório';return}
-  if(!syncInfo){txt.textContent='Carregando…';return}
-  const s=syncStatusFor(f.syncKey);
-  const fmt=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  if(!s){txt.textContent='Dados ao vivo';return}
-  if(s.failing){
-    pill.classList.add('warn');
-    txt.textContent=s.lastOk?`Desatualizado desde ${fmt(s.lastOk)}`:'Falha na sincronização';
-    pill.title=`A última sincronização (${fmt(s.last)}) falhou e a base anterior foi preservada.${s.err?'\nMotivo: '+s.err:''}\nAvise o Setor Regulatório.`;
-  }else txt.textContent=`Dados de ${fmt(s.lastOk||s.last)}`;
+  const set=(cls,k,v)=>{dot.className='sdot '+cls;wrap.classList.toggle('warn',cls==='warn');$('stK').textContent=k;$('stV').textContent=v};
+  if(f.external)set('manual','Fonte oficial','Site do CNE/MEC');
+  else if(!f.syncKey)set('manual','Cadastro manual','Setor Regulatório');
+  else if(!syncInfo)set('manual','Status','Carregando…');
+  else{
+    const s=syncStatusFor(f.syncKey);
+    if(!s)set('','Dados','Ao vivo');
+    else if(s.failing)set('warn','Atualização pendente',s.lastOk?`Dados de ${fmtD(s.lastOk)}`:'Sem dados recentes');
+    else set('','Atualizado',fmtDH(s.lastOk||s.last));
+  }
+  // painel com todas as bases
+  $('spList').innerHTML=SYNC_SOURCES.map(src=>{
+    const s=syncStatusFor(src.key);
+    if(!s)return `<div class="src"><span class="sdot manual"></span><div><b>${src.label}</b><div class="src-d">Sem registro de sincronização.</div></div></div>`;
+    if(!s.failing)return `<div class="src"><span class="sdot"></span><div><b>${src.label}</b><span class="src-tag">Em dia</span><div class="src-d">Atualizado em ${fmtDH(s.lastOk||s.last)}.</div></div></div>`;
+    return `<div class="src"><span class="sdot warn"></span><div><b>${src.label}</b><span class="src-tag warn">Pendente</span>
+      <div class="src-d">${s.lastOk?`Exibindo os dados de <b>${fmtDH(s.lastOk)}</b>. As tentativas seguintes não conseguiram ler a planilha.`:'Nenhuma leitura bem-sucedida recente.'}</div>
+      ${s.err?`<div class="src-r">Motivo: ${esc(s.err)}</div>`:''}<div class="src-r">Última tentativa: ${fmtDH(s.last)}</div></div></div>`;
+  }).join('')+`<div class="src"><span class="sdot manual"></span><div><b>Normas e documentos</b><span class="src-tag manual">Manual</span><div class="src-d">Cadastrados diretamente pelo Setor Regulatório.</div></div></div>`;
 }
+function toggleStatus(open){const w=$('statusWrap');const o=open??!w.classList.contains('open');w.classList.toggle('open',o);$('statusChip').setAttribute('aria-expanded',String(o))}
+$('statusChip').addEventListener('click',e=>{e.stopPropagation();toggleStatus()});
+document.addEventListener('click',e=>{if(!$('statusWrap').contains(e.target))toggleStatus(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleStatus(false)});
+
+/* Mensagem para o usuário a partir do resultado de uma execução */
+function syncMessage(f,ok,err){
+  if(ok)return {type:'ok',msg:`Base de <b>${esc(f.label)}</b> atualizada.`};
+  return {type:'warn',msg:`Não foi possível ler a planilha de <b>${esc(f.label)}</b>. Os dados anteriores foram mantidos.`,sub:err?`Motivo: ${esc(err)}`:''};
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let syncCooldown=0;
 $('refreshBtn').addEventListener('click',async()=>{
   const b=$('refreshBtn');const f=currentFilter||FILTERS[0];
-  if(Date.now()<syncCooldown){toast('A base acabou de ser atualizada. Aguarde um minuto para tentar de novo.');return}
+  if(Date.now()<syncCooldown){toast('A base acabou de ser atualizada.','','Aguarde um minuto para tentar de novo.');return}
   if(!f.syncKey){
     cache.clear();gs.index=null;gs.loading=null;await loadFilter(f);
-    toast('Esta seção é cadastrada manualmente pelo Regulatório — dados recarregados.','ok');return;
+    toast('Dados recarregados.','ok','Esta seção é cadastrada manualmente pelo Setor Regulatório.');return;
   }
   b.disabled=true;b.classList.add('spin');b.querySelector('.lbl').textContent='Sincronizando…';
-  let msg='',type='ok';
+  const t0=Date.now();let out=null;
   try{
     const res=await fetch(`${SUPABASE_URL}/functions/v1/${f.syncFunction||'sync-sheet'}`,{method:'POST',headers:{...HEADERS,'Content-Type':'application/json'},body:'{}'});
     let data=null;try{data=await res.json()}catch{}
-    const errs=(data&&data.errors)||[];
-    const mine=errs.filter(e=>e.startsWith(f.syncKey));
-    if(!res.ok&&res.status!==207){type='warn';msg=`Não foi possível sincronizar agora (erro ${res.status}). A base anterior continua disponível.`}
-    else if(mine.length){type='warn';msg=`A planilha de <b>${esc(f.label)}</b> não pôde ser lida e a base anterior foi preservada.<br><span style="opacity:.85">${esc(mine[0].replace(/^[^:]+:\s*/,''))}</span>`}
-    else msg=`Base de <b>${esc(f.label)}</b> atualizada.`+(errs.length?' (Outras seções tiveram alerta.)':'');
-  }catch{type='warn';msg='Sem conexão com o servidor de sincronização. Tente novamente em instantes.'}
+    if(data&&Array.isArray(data.errors)){
+      const mine=data.errors.find(e=>e.startsWith(f.syncKey+':'));
+      out=syncMessage(f,!mine,mine?clean(mine.replace(/^[^:]+:\s*/,'')).replace(/\s*—.*$/,''):'');
+    }else if(!res.ok)out={type:'warn',msg:'Não foi possível sincronizar agora.',sub:`O servidor respondeu com erro ${res.status}. Os dados anteriores continuam disponíveis.`};
+  }catch{/* resposta bloqueada pelo navegador: confere o resultado no log abaixo */}
+  if(!out){
+    // A função pode ter rodado mesmo sem o navegador conseguir ler a resposta:
+    // procura no sync_log uma execução iniciada depois do clique.
+    for(let i=0;i<6&&!out;i++){
+      try{
+        const rows=await sb('sync_log?select=synced_at,note&order=synced_at.desc&limit=5');
+        const run=runsFor(f.syncKey,rows).find(r=>new Date(r.synced_at).getTime()>=t0-5000);
+        if(run){const r=runResult(run.note,f.syncKey);out=syncMessage(f,r.ok,r.err)}
+      }catch{}
+      if(!out)await sleep(3000);
+    }
+    if(!out)out={type:'warn',msg:'Não foi possível confirmar a atualização.',sub:'Confira o status das bases em alguns minutos.'};
+  }
   cache.clear();gs.index=null;gs.loading=null;
   await Promise.all([loadFilter(f),loadSyncInfo()]);
   b.disabled=false;b.classList.remove('spin');b.querySelector('.lbl').textContent='Atualizar base';
   syncCooldown=Date.now()+60000;
-  toast(msg,type);
+  toast(out.msg,out.type,out.sub||'');
 });
 
 /* =========================

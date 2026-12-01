@@ -18,6 +18,9 @@ Cron (UTC; Brasil = UTC−3): `sync-sheet` 09:00 e 22:00 · `sync-polos-atividad
 3. Rodar a sincronização ("Atualizar base" na aba Graduação) e conferir o `sync_log`.
 4. Subir o `index.html` no Cloudflare.
 5. (Segurança, independente) Migration `20261201120100_polos_restringe_colunas_anon.sql`.
+6. Edge Function `sync-polos-atividade` (só CORS). A `sync-sheet` do passo 2 já inclui o CORS.
+   Sem CORS o navegador bloqueia a resposta do botão "Atualizar base"; o site contorna isso
+   lendo o resultado no `sync_log`, mas a correção certa é nas funções.
 
 O site novo funciona mesmo antes dos passos 1–3: a coluna "Vagas atuais" só aparece com "—" até a primeira sincronização.
 

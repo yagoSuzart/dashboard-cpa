@@ -6,6 +6,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 //  2. "Em extinção" passa a ser lida do cabeçalho real "Em processo de extinção".
 //  3. Nova coluna "NÚMERO DE VAGAS ATUAIS" -> cursos.vagas_atuais
 //     (exige a migration 20261201120000_cursos_vagas_atuais.sql aplicada ANTES).
+//  4. CORS: responde ao preflight (OPTIONS) sem sincronizar e devolve os cabeçalhos
+//     que o navegador exige para o botão "Atualizar base" ler o resultado.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -16,6 +18,12 @@ const HIDDEN_CODES = new Set(["704777", "704778"]); // Física e Matemática ocu
 // Trocar aqui sempre que a planilha de referência da pós mudar.
 const POS_SHEET_ID = "1WYfC1Xxd1SO9Fj9P7EbW_knADymnyY8BNRQablGhdto";
 const POS_GID = "224019920";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
 function csvUrl(sheetName: string) {
   return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
@@ -128,6 +136,7 @@ async function reapplyLinkOverrides(
 }
 
 Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
   const results: Record<string, unknown> = {};
   const errors: string[] = [];
@@ -349,6 +358,6 @@ Deno.serve(async (req: Request) => {
 
   return new Response(JSON.stringify({ ok: errors.length === 0, results, errors }), {
     status: errors.length === 0 ? 200 : 207,
-    headers: { "Content-Type": "application/json" },
+    headers: { ...CORS, "Content-Type": "application/json" },
   });
 });
