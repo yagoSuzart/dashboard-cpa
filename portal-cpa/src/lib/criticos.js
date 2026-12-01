@@ -1,5 +1,5 @@
 // Regras da visão executiva do sistema anterior: cursos, professores e comentários que pedem atenção.
-import { sb } from './dados.js'
+import { sb, filtrarCiclo } from './dados.js'
 import { DIMENSOES, SATISFACAO } from './config.js'
 import { rotuloCurso } from './escopo.js'
 
@@ -91,7 +91,7 @@ export function professoresCriticos(professores, ids, n = 10) {
     .slice(0, n)
 }
 
-const CAMPOS = 'id, curso_id, turma, professor, categoria, texto, sentimento'
+const CAMPOS = 'id, curso_id, turma, professor, categoria, texto, sentimento, ciclo'
 
 function filtroCriticos(q) {
   const termos = NEGATIVE_KEYWORDS.map((k) => `texto.ilike.%${k}%`)
@@ -101,7 +101,7 @@ function filtroCriticos(q) {
 // Comentários críticos (negativos ou com palavras de alerta), na ordem em que foram registrados.
 // O banco faz uma primeira seleção e a regra do sistema anterior (sem acentos) confirma cada um.
 export async function comentariosCriticos({ cursos, limite }) {
-  let q = sb.from('comentarios').select(CAMPOS)
+  let q = filtrarCiclo(sb.from('comentarios').select(CAMPOS))
   if (cursos) q = q.in('curso_id', cursos)
   const { data, error } = await filtroCriticos(q).order('id').limit(limite * 3)
   if (error) throw error
@@ -109,7 +109,7 @@ export async function comentariosCriticos({ cursos, limite }) {
 }
 
 export async function contarComentariosCursos(cursos) {
-  let q = sb.from('comentarios').select('id', { count: 'exact', head: true })
+  let q = filtrarCiclo(sb.from('comentarios').select('id', { count: 'exact', head: true }))
   if (cursos) q = q.in('curso_id', cursos)
   const { count, error } = await q
   if (error) throw error
@@ -118,7 +118,7 @@ export async function contarComentariosCursos(cursos) {
 
 // Comentários de um curso numa dimensão (e turma), paginados no banco
 export async function comentariosQuestionario({ cursoId, categoria, turma, pagina = 0, porPagina = 10 }) {
-  let q = sb.from('comentarios').select(CAMPOS, { count: 'exact' }).eq('curso_id', cursoId).eq('categoria', categoria)
+  let q = filtrarCiclo(sb.from('comentarios').select(CAMPOS, { count: 'exact' })).eq('curso_id', cursoId).eq('categoria', categoria)
   if (turma) q = q.eq('turma', turma)
   const { data, count, error } = await q.order('id').range(pagina * porPagina, pagina * porPagina + porPagina - 1)
   if (error) throw error
@@ -130,9 +130,9 @@ export async function comentariosDosProfessores(cursoId) {
   const PAG = 1000
   const out = []
   for (let de = 0; ; de += PAG) {
-    const { data, error } = await sb
+    const { data, error } = await filtrarCiclo(sb
       .from('comentarios')
-      .select(CAMPOS)
+      .select(CAMPOS))
       .eq('curso_id', cursoId)
       .not('professor', 'is', null)
       .order('id')

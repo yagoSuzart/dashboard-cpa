@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DIMENSOES, SATISFACAO, TRILHO, STATUS_PLANO } from '../lib/config.js'
 import { mediasPorDimensao, rotuloCurso, contarTrilho } from '../lib/escopo.js'
-import { contarComentarios } from '../lib/dados.js'
+import { contarComentarios, rotuloCiclo } from '../lib/dados.js'
 import { fmtNota, fmtInt, numOuNada } from '../lib/cpa.js'
 import { BarraNota, Anel, Erro } from '../components/ui.jsx'
 import AvisoEntregas from '../components/AvisoEntregas.jsx'
@@ -33,6 +33,12 @@ export default function Inicio({ perfil, base, escopo, planos }) {
   }, [perfil.global, idsEscopoChave])
 
   const medias = useMemo(() => mediasPorDimensao(notas, escopo), [notas, escopo])
+  // Comparação com o ciclo anterior (só cursos com nota nos dois)
+  const ant = useMemo(() => {
+    if (!base.notasAnterior) return null
+    const ids = escopo.filter((id) => notas[id] && base.notasAnterior[id])
+    return { a: mediasPorDimensao(base.notasAnterior, ids), b: mediasPorDimensao(notas, ids) }
+  }, [base.notasAnterior, notas, escopo])
   const planosAbertos = useMemo(() => {
     const m = {}
     for (const p of planos) if (!['concluido'].includes(p.status) && p.categoria) m[p.categoria] = (m[p.categoria] || 0) + 1
@@ -97,7 +103,13 @@ export default function Inicio({ perfil, base, escopo, planos }) {
               <a className="nome" href={'#/questionarios'} style={{ color: 'inherit', textDecoration: 'none' }}>{d}</a>
               <BarraNota v={v} />
               <div className="num" style={{ fontSize: 24, textAlign: 'right' }}>{fmtNota(v)}</div>
-              <div className="small extra" style={{ textAlign: 'right', color: 'var(--ink-2)' }}>{fmtInt(planosAbertos[d] || 0)} planos em aberto</div>
+              <div className="small extra" style={{ textAlign: 'right', color: 'var(--ink-2)' }}>
+                {fmtInt(planosAbertos[d] || 0)} planos em aberto
+                {ant && ant.a[d] != null && ant.b[d] != null && (() => {
+                  const x = ant.b[d] - ant.a[d]
+                  return <div className={'dlt ' + (Math.abs(x) < 0.005 ? 'igual' : x > 0 ? 'sobe' : 'desce')}>{Math.abs(x) < 0.005 ? '=' : x > 0 ? '▲ +' : '▼ −'}{fmtNota(Math.abs(x))} vs {rotuloCiclo(base.cicloAnterior)}</div>
+                })()}
+              </div>
             </div>
           ))}
         </div>

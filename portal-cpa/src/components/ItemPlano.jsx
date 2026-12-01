@@ -80,6 +80,7 @@ export default function ItemPlano({ p, perfil, base, onMudou, contexto }) {
       </div>
       <div className="chips" style={{ gap: 6 }}>
         <span className="selo cinza">{alvo}</span>
+        {base.ciclos?.length > 1 && <span className="selo azul">CPA {(p.ciclo || '2026.1').replace('.', '/')}</span>}
         {p.categoria && <span className="selo cinza">{p.categoria}</span>}
         {p.prioridade && <span className="selo cinza">Prioridade {p.prioridade.toLowerCase()}</span>}
         <span className={'selo ' + SELO_STATUS[p.status]} title={TEXTO_STATUS[p.status]}>{rotuloStatus(p)}</span>

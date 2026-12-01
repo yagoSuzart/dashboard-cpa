@@ -1,6 +1,6 @@
 // Núcleos (de cursos e de setores), ações da direção e demandas dos setores.
 // Mesmas regras do sistema anterior (renderNucleo, renderSetorGeral, getDemandasParaSetor, renderNucleoSetorGeral).
-import { sb } from './dados.js'
+import { sb, cicloDosPlanos } from './dados.js'
 import { atualizarPlano, chegaAoSetor, statusDeEnvio } from './planos.js'
 
 export const NUCLEO_LABELS = { saude: 'Núcleo de Saúde', engenharias_tech: 'Núcleo de Engenharias e Tecnologia' }
@@ -104,6 +104,7 @@ export async function criarPlanoDaDemanda(perfil, demanda, f, comentarios = []) 
     status: statusDeEnvio(perfil),
     usuario_id: perfil.id,
     origem_plano_id: demanda.id,
+    ciclo: demanda.ciclo || cicloDosPlanos(),
     comentarios_selecionados: comentarios.length ? comentarios : null,
   }
   const { data, error } = await sb.from('planos_acao').insert(registro).select('*').single()

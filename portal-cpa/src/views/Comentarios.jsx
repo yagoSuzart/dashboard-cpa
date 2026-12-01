@@ -100,6 +100,7 @@ export function ListaComentarios({ cursos, categoria = null, professor = null, b
           <p>{textoComentario(c.texto)}</p>
           <div className="meta">
             <span className="selo cinza">{c.categoria}</span>
+            {c.ciclo && base.ciclos?.length > 1 && <span className="selo azul">CPA {c.ciclo.replace('.', '/')}</span>}
             {rotuloCurso(porId[c.curso_id])}
             {c.turma && <span>· {c.turma}</span>}
             {c.professor && <span>· {c.professor}</span>}

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { sb, ciclosImportados } from '../lib/dados.js'
-import { lerPlanilha, gravarImportacao } from '../lib/importador.js'
+import { lerPlanilha, gravarImportacao, CICLO_PROTEGIDO, cicloValido } from '../lib/importador.js'
 import { fmtInt, nomeCurto } from '../lib/cpa.js'
 import { Erro } from '../components/ui.jsx'
 
 export default function Importar({ perfil, base }) {
   const [arquivo, setArquivo] = useState(null)
-  const [ciclo, setCiclo] = useState('2026.1')
+  const [ciclo, setCiclo] = useState('2026.2')
   const [fase, setFase] = useState('escolher') // escolher | lendo | conferir | gravando | pronto
   const [prog, setProg] = useState(0)
   const [resultado, setResultado] = useState(null)
@@ -43,6 +43,8 @@ export default function Importar({ perfil, base }) {
       const g = await gravarImportacao(sb, {
         ciclo: ciclo.trim(),
         grupos: resultado.grupos,
+        comentarios: resultado.comentarios,
+        respondentes: resultado.respondentes,
         relatorio: resultado.relatorio,
         usuarioId: perfil.id,
         onProgresso: ({ gravados, total }) => setProg(gravados / total),
@@ -56,6 +58,8 @@ export default function Importar({ perfil, base }) {
   }
 
   const rel = resultado?.relatorio
+  const cicloLimpo = ciclo.trim()
+  const cicloOk = cicloValido(cicloLimpo) && cicloLimpo !== CICLO_PROTEGIDO
   const semCurso = rel ? Object.entries(rel.semCurso).sort((a, b) => b[1] - a[1]) : []
 
   return (
@@ -69,6 +73,8 @@ export default function Importar({ perfil, base }) {
             <span>Aqui entra a planilha completa de respostas da pesquisa CPA (o arquivo CSV exportado da pesquisa, o CPA.csv). É ela que
               alimenta a tela <b>Pergunta por pergunta</b>: a nota de cada pergunta de cada questionário, quantos alunos deram cada nota,
               por curso, turma, disciplina e professor. Faça isso uma vez a cada ciclo da CPA; importar de novo o mesmo ciclo substitui o anterior.</span>
+            <span>Depois de gravar, o Portal calcula sozinho as notas por dimensão, turma, professor e setor <b>do ciclo importado</b> e guarda os comentários escritos.
+              Cada ciclo fica separado: <b>2026.1 está fechado e protegido</b> (notas, comentários e planos continuam como estão) e aparece no seletor “Período de corte”, no topo.</span>
           </div>
           <p className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>
             O arquivo é lido e somado aqui no seu computador. CPF, RA e identificação de alunos não saem do arquivo: só vão para o
@@ -85,7 +91,7 @@ export default function Importar({ perfil, base }) {
           </div>
           <div className="campo">
             <label htmlFor="imp-ciclo">Ciclo da pesquisa</label>
-            <input id="imp-ciclo" value={ciclo} onChange={(e) => setCiclo(e.target.value)} style={{ width: 140 }} />
+            <input id="imp-ciclo" value={ciclo} onChange={(e) => setCiclo(e.target.value)} style={{ width: 140 }} aria-invalid={!cicloOk} />
           </div>
           <button className="btn escuro" disabled={!arquivo || fase === 'lendo' || fase === 'gravando'} onClick={ler}>
             {fase === 'lendo' ? 'Lendo…' : 'Ler e conferir'}
@@ -98,6 +104,8 @@ export default function Importar({ perfil, base }) {
             <span className="small muted">{fase === 'lendo' ? 'Lendo a planilha' : 'Gravando no banco'} · {Math.round(prog * 100)}%</span>
           </div>
         )}
+        {cicloLimpo === CICLO_PROTEGIDO && <div className="aviso erro">O ciclo 2026.1 está fechado e protegido: ninguém regrava. Para a pesquisa nova, use 2026.2.</div>}
+        {cicloLimpo !== CICLO_PROTEGIDO && !cicloValido(cicloLimpo) && <div className="aviso erro">Escreva o ciclo no formato ano.semestre, por exemplo 2026.2.</div>}
         <Erro erro={erro} />
       </div>
 
@@ -174,10 +182,11 @@ export default function Importar({ perfil, base }) {
 
           <div className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 260 }}>
-              <b>{fmtInt(rel.grupos)} grupos de resultado</b> prontos para gravar no ciclo <b>{ciclo}</b>.
+              <b>{fmtInt(rel.grupos)} grupos de resultado</b> e <b>{fmtInt(resultado.comentarios?.length || 0)} comentários escritos</b> prontos para gravar no ciclo <b>{ciclo}</b>.
+              {resultado.respondentes ? ` Alunos por curso contados pelo código do aluno (${fmtInt(Object.values(resultado.respondentes).reduce((a, b) => a + b, 0))} no total; o código não sai do seu computador).` : ' Alunos por curso: estimados pela pergunta com mais respostas de cada curso.'}
               {historico.some((h) => h.ciclo === ciclo.trim()) && ' A importação anterior deste ciclo será substituída depois que a nova for gravada e conferida.'}
             </div>
-            <button className="btn escuro" disabled={!rel.bate || !ciclo.trim() || fase === 'gravando' || fase === 'pronto'} onClick={gravar}>
+            <button className="btn escuro" disabled={!rel.bate || !cicloOk || fase === 'gravando' || fase === 'pronto'} onClick={gravar}>
               {fase === 'gravando' ? 'Gravando…' : 'Gravar no Portal'}
             </button>
           </div>
@@ -186,8 +195,9 @@ export default function Importar({ perfil, base }) {
 
       {fase === 'pronto' && gravado && (
         <div className="aviso ok" role="status">
-          Importação gravada e conferida: {fmtInt(gravado.gravado.grupos)} grupos e {fmtInt(gravado.gravado.n)} notas no banco, iguais ao arquivo.{' '}
-          <a href="#/questionarios">Ver pergunta por pergunta</a>
+          Importação gravada e conferida: {fmtInt(gravado.gravado.grupos)} grupos e {fmtInt(gravado.gravado.n)} notas no banco, iguais ao arquivo.
+          {gravado.resumo && ` Ciclo ${ciclo.trim()}: ${fmtInt(gravado.resumo.cursos)} cursos com nota, ${fmtInt(gravado.resumo.turmas)} notas de turma, ${fmtInt(gravado.resumo.professores)} de professor, ${fmtInt(gravado.resumo.comentarios)} comentários e ${fmtInt(gravado.resumo.respondentes)} alunos.`}{' '}
+          <a href="#/comparativo" onClick={(e) => { e.preventDefault(); location.hash = '#/comparativo'; location.reload() }}>Abrir o comparativo entre ciclos</a> (a página recarrega para o novo ciclo aparecer no Período de corte).
         </div>
       )}
 

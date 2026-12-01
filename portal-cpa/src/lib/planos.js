@@ -2,7 +2,7 @@
 // Criar é direto na tabela (a regra do banco só deixa criar em nome próprio); editar, mover e excluir
 // passam pela função do servidor `plano-acao-escrever`, que confere o papel de quem pede.
 import { useEffect, useState } from 'react'
-import { sb } from './dados.js'
+import { sb, cicloDosPlanos } from './dados.js'
 import { DIMENSOES, RESPONDEM_PELO_CURSO, ROLE_LABELS, STATUS_PLANO } from './config.js'
 
 // Quem escreve plano de curso (precisa ter cursos vinculados)
@@ -200,6 +200,7 @@ export async function criarPlano(perfil, dados) {
     ...(dados.sem_melhoria ? { sem_melhoria: true, prioridade: null } : {}),
     status,
     usuario_id: perfil.id,
+    ciclo: dados.ciclo || cicloDosPlanos(),
     ...(status === 'aguardando_coordenador' ? { enviado_coordenador_em: new Date().toISOString() } : {}),
   }
   const { data, error } = await sb.from('planos_acao').insert(registro).select('*').single()

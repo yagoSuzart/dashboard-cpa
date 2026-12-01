@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { sb, carregarPerfil, carregarBase, sair } from './lib/dados.js'
+import { sb, carregarPerfil, carregarBase, sair, baseDoPeriodo, definirCiclo } from './lib/dados.js'
 import { ROLE_LABELS, IMPORTA_ROLES, LINKS } from './lib/config.js'
 import { cursosDoEscopo, ehSetor, planosDoEscopo } from './lib/escopo.js'
 import { Carregando, Erro } from './components/ui.jsx'
@@ -32,6 +32,8 @@ import NucleoSetores from './views/NucleoSetores.jsx'
 import Agenda from './views/Agenda.jsx'
 import Feedback from './views/Feedback.jsx'
 import Importar from './views/Importar.jsx'
+import Comparativo from './views/Comparativo.jsx'
+import PeriodoCorte from './components/PeriodoCorte.jsx'
 import Admin from './views/Admin.jsx'
 import ProximaCPA from './views/ProximaCPA.jsx'
 import Colaboradores from './views/Colaboradores.jsx'
@@ -65,7 +67,9 @@ function lerRota() {
 export default function App() {
   const [sessao, setSessao] = useState(undefined)
   const [perfil, setPerfil] = useState(null)
-  const [base, setBase] = useState(null)
+  const [baseBruta, setBase] = useState(null)
+  // Período de corte: '' = todas; senão o ciclo ('2026.2'). Sem escolha salva, o ciclo mais recente.
+  const [periodo, setPeriodo] = useState(() => { try { return localStorage.getItem('cpa.periodo') } catch { return null } })
   const [erro, setErro] = useState(null)
   const [rota, setRota] = useState(lerRota)
   const [recuperando, setRecuperando] = useState(false)
@@ -114,6 +118,18 @@ export default function App() {
       vivo = false
     }
   }, [userId])
+
+  const cicloSel = baseBruta ? (periodo === '' && baseBruta.ciclos.length > 1 ? null : baseBruta.ciclos.includes(periodo) ? periodo : baseBruta.ciclos[0]) : null
+  const base = useMemo(() => {
+    if (!baseBruta) return null
+    const b = baseDoPeriodo(baseBruta, cicloSel)
+    definirCiclo(cicloSel, b.cicloNotas)
+    return b
+  }, [baseBruta, cicloSel])
+  const escolherPeriodo = (c) => {
+    setPeriodo(c)
+    try { localStorage.setItem('cpa.periodo', c) } catch { /* sem armazenamento: vale só nesta aba */ }
+  }
 
   const recarregarBase = useCallback(() => carregarBase().then((b) => { setBase(b); return b }), [])
   // Depois de enviar um plano: dá baixa na cobrança de entrega pendente (como no sistema anterior)
@@ -181,6 +197,7 @@ export default function App() {
           itens: [
             ...(ESCREVE_PLANO.includes(r) && temCursos ? [{ k: 'montar', t: 'Montar planos' }] : []),
             { k: 'inicio', t: 'Visão geral' },
+            { k: 'comparativo', t: 'Comparativo entre ciclos' },
             { k: 'executiva', t: 'Visão executiva' },
             { k: 'curso', t: 'Cursos' },
             { k: 'q', t: 'Questionários' },
@@ -275,9 +292,11 @@ export default function App() {
         })}
       </nav>
       <PrimeiroAcesso perfil={perfil} onFim={(x) => x?.mensagem && setAviso(x.mensagem)} />
-      <main className="conteudo">
+      <PeriodoCorte ciclos={base.ciclos} valor={cicloSel} onEscolher={escolherPeriodo} />
+      <main className="conteudo" key={cicloSel || 'todas'}>
         {aviso && <div className="aviso ok" role="status" onClick={() => setAviso(null)}>{aviso}</div>}
         {atual === 'inicio' && <Inicio {...props} />}
+        {atual === 'comparativo' && <Comparativo {...props} />}
         {atual === 'executiva' && <Executiva {...props} />}
         {atual === 'curso' && <Curso {...props} />}
         {atual === 'q' && <Questionario6 {...props} key={codQ || 'cd'} cod={codQ || 'cd'} param={paramQ} renderPlano={planoNoQuestionario} />}

@@ -76,13 +76,50 @@ export async function carregarPerfil() {
   }
 }
 
-// Dados pequenos, carregados uma vez
+// Período de corte escolhido no topo do Portal: um ciclo ('2026.1', '2026.2'…) ou null = todos.
+// As notas usam o ciclo escolhido (em "Todas", o mais recente); comentários e planos, em "Todas", juntam todos.
+let CICLO = null
+let CICLO_NOTAS = '2026.1'
+export function definirCiclo(ciclo, cicloNotas) {
+  CICLO = ciclo || null
+  CICLO_NOTAS = cicloNotas || ciclo || '2026.1'
+}
+export const rotuloCiclo = (c) => (c ? c.replace('.', '/') : 'Todas')
+export const cicloEscolhido = () => CICLO
+export const cicloDasNotas = () => CICLO_NOTAS
+// Ciclo gravado num plano novo: o escolhido, ou o mais recente quando "Todas"
+export const cicloDosPlanos = () => CICLO || CICLO_NOTAS
+export function filtrarCiclo(q) {
+  return CICLO ? q.eq('ciclo', CICLO) : q
+}
+
+const r2 = (v) => Math.round(v * 100) / 100
+
+// Notas de um ciclo, no mesmo formato de sempre (base.notas, base.setores…)
+function montarCiclo(ciclo, bruto) {
+  const doCiclo = (xs) => xs.filter((x) => x.ciclo === ciclo)
+  const notas = {}
+  for (const c of doCiclo(bruto.categorias)) (notas[c.curso_id] ||= {})[c.categoria] = Number(c.nota)
+  const respondentes = Object.fromEntries(doCiclo(bruto.resp).map((r) => [r.curso_id, r.respondentes]))
+  const livesTutoria = {}
+  for (const l of doCiclo(bruto.lives)) (livesTutoria[l.curso_id] ||= {})[l.tipo] = { nota: Number(l.nota), respondentes: l.respondentes }
+  const setorPerguntas = doCiclo(bruto.setorPerguntas)
+  // 2026.1 mantém a nota de setor que já estava no Portal; os ciclos novos usam a média das perguntas do setor
+  const setores = bruto.setores.map((s) => {
+    if (ciclo === '2026.1') return s
+    const ps = setorPerguntas.filter((p) => p.setor_id === s.id && p.nota != null)
+    return { ...s, nota: ps.length ? r2(ps.reduce((a, p) => a + Number(p.nota), 0) / ps.length) : null }
+  })
+  return { notas, respondentes, livesTutoria, setorPerguntas, setores, professores: doCiclo(bruto.professores) }
+}
+
+// Dados pequenos, carregados uma vez (todos os ciclos; App escolhe o período de corte)
 export async function carregarBase() {
   const [cursos, categorias, setores, setorPerguntas, planos, usuarios, professores, resp, lives] = await Promise.all([
     todas(() => sb.from('cursos').select('id, nome, modalidade').order('id')),
-    todas(() => sb.from('curso_categorias').select('curso_id, categoria, nota').order('curso_id')),
+    todas(() => sb.from('curso_categorias').select('curso_id, categoria, nota, ciclo').order('curso_id')),
     todas(() => sb.from('setores').select('id, nome, nota').order('id')),
-    todas(() => sb.from('setor_perguntas').select('setor_id, pergunta, nota').order('setor_id')),
+    todas(() => sb.from('setor_perguntas').select('setor_id, pergunta, nota, ciclo').order('setor_id')),
     todas(() =>
       sb
         .from('planos_acao')
@@ -90,27 +127,41 @@ export async function carregarBase() {
         .order('criado_em', { ascending: false }),
     ),
     todas(() => sb.from('usuarios').select('id, nome, role, setor_id').order('nome')),
-    todas(() => sb.from('curso_professores').select('curso_id, nome, disciplina, nota, respondentes').order('curso_id')),
-    todas(() => sb.from('curso_respondentes').select('curso_id, respondentes').order('curso_id')),
-    todas(() => sb.from('curso_lives_tutoria').select('curso_id, tipo, nota, respondentes').order('curso_id')),
+    todas(() => sb.from('curso_professores').select('curso_id, nome, disciplina, nota, respondentes, ciclo').order('curso_id')),
+    todas(() => sb.from('curso_respondentes').select('curso_id, respondentes, ciclo').order('curso_id')),
+    todas(() => sb.from('curso_lives_tutoria').select('curso_id, tipo, nota, respondentes, ciclo').order('curso_id')),
   ])
-  const notas = {}
-  for (const c of categorias) (notas[c.curso_id] ||= {})[c.categoria] = Number(c.nota)
-  // Alunos que responderam e notas de Lives e Tutoria, por curso
-  const respondentes = Object.fromEntries(resp.map((r) => [r.curso_id, r.respondentes]))
-  const livesTutoria = {}
-  for (const l of lives) (livesTutoria[l.curso_id] ||= {})[l.tipo] = { nota: Number(l.nota), respondentes: l.respondentes }
-  return { cursos, notas, setores, setorPerguntas, planos, usuarios, professores, respondentes, livesTutoria }
+  const bruto = { categorias, setores, setorPerguntas, professores, resp, lives }
+  const ciclos = [...new Set(categorias.map((c) => c.ciclo))].sort().reverse()
+  if (!ciclos.length) ciclos.push('2026.1')
+  const porCiclo = Object.fromEntries(ciclos.map((c) => [c, montarCiclo(c, bruto)]))
+  return { cursos, usuarios, todosPlanos: planos, ciclos, porCiclo }
+}
+
+// Base que as telas usam, já no período de corte escolhido (null = todas)
+export function baseDoPeriodo(base, ciclo) {
+  const cicloNotas = ciclo && base.porCiclo[ciclo] ? ciclo : base.ciclos[0]
+  const i = base.ciclos.indexOf(cicloNotas)
+  const anterior = base.ciclos[i + 1] || null
+  return {
+    ...base,
+    ...base.porCiclo[cicloNotas],
+    ciclo: ciclo || null,
+    cicloNotas,
+    cicloAnterior: anterior,
+    notasAnterior: anterior ? base.porCiclo[anterior].notas : null,
+    planos: ciclo ? base.todosPlanos.filter((p) => (p.ciclo || '2026.1') === ciclo) : base.todosPlanos,
+  }
 }
 
 export async function carregarTurmas(cursoId) {
-  return todas(() => sb.from('curso_turmas').select('turma, categoria, nota').eq('curso_id', cursoId).order('turma'))
+  return todas(() => sb.from('curso_turmas').select('turma, categoria, nota').eq('curso_id', cursoId).eq('ciclo', CICLO_NOTAS).order('turma'))
 }
 
 export async function contarComentarios(filtro = {}) {
   const r = {}
   for (const s of ['good', 'warn', 'bad']) {
-    let q = sb.from('comentarios').select('id', { count: 'exact', head: true }).eq('sentimento', s)
+    let q = filtrarCiclo(sb.from('comentarios').select('id', { count: 'exact', head: true }).eq('sentimento', s))
     if (filtro.cursos) q = q.in('curso_id', filtro.cursos)
     if (filtro.categoria) q = q.eq('categoria', filtro.categoria)
     const { count, error } = await q
@@ -121,7 +172,7 @@ export async function contarComentarios(filtro = {}) {
 }
 
 export async function buscarComentarios({ cursos, categoria, sentimento, busca, professor, pagina = 0, porPagina = 20 }) {
-  let q = sb.from('comentarios').select('id, curso_id, turma, professor, categoria, texto, sentimento', { count: 'exact' })
+  let q = filtrarCiclo(sb.from('comentarios').select('id, curso_id, turma, professor, categoria, texto, sentimento, ciclo', { count: 'exact' }))
   if (cursos) q = q.in('curso_id', cursos)
   if (categoria) q = q.eq('categoria', categoria)
   if (sentimento) q = q.eq('sentimento', sentimento)
@@ -137,9 +188,10 @@ export async function buscarComentarios({ cursos, categoria, sentimento, busca, 
 
 // Resultados por pergunta (importados da planilha da CPA)
 export async function ciclosImportados() {
-  const { data, error } = await sb.from('cpa_importacoes').select('*').eq('status', 'concluida').order('importado_em', { ascending: false })
+  const { data, error } = await sb.from('cpa_importacoes').select('*').eq('status', 'concluida').order('ciclo', { ascending: false })
   if (error) throw error
-  return data
+  // O ciclo do período de corte vem primeiro (as telas usam o primeiro da lista)
+  return [...data.filter((d) => d.ciclo === CICLO_NOTAS), ...data.filter((d) => d.ciclo !== CICLO_NOTAS)]
 }
 
 export async function resultadosGerais(ciclo) {
