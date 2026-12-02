@@ -1,4 +1,4 @@
-// Comparativo entre ciclos da CPA (ex.: 2026/1 × 2026/2): o que melhorou e o que piorou, em todos os cursos,
+// Comparação entre ciclos da CPA, dentro da Visão geral quando o Período de corte é "Todas" (ex.: 2026/1 × 2026/2): o que melhorou e o que piorou, em todos os cursos,
 // por dimensão, curso a curso, setores e pergunta a pergunta. Tudo calculado do mesmo jeito nos dois ciclos.
 import { useEffect, useMemo, useState } from 'react'
 import { DIMENSOES, SATISFACAO, MODALIDADE_LABEL } from '../lib/config.js'
@@ -22,7 +22,7 @@ const media = (xs) => {
 }
 const classe = (d) => (d == null || Math.abs(d) < LIMIAR ? '' : d > 0 ? 'bg-sobe' : 'bg-desce')
 
-export default function Comparativo({ perfil, base, escopo }) {
+export default function ComparacaoCiclos({ perfil, base, escopo }) {
   const ciclos = base.ciclos
   const [b, setB] = useState(ciclos[0])
   const [a, setA] = useState(ciclos[1] || null)
@@ -113,16 +113,7 @@ export default function Comparativo({ perfil, base, escopo }) {
     }).filter((x) => x.n > 0).sort((p, q) => p.d - q.d)
   }, [perguntas, base.porCiclo, base.setores])
 
-  if (ciclos.length < 2 || !a)
-    return (
-      <>
-        <div className="cab"><div className="txt">
-          <div className="eyebrow">Comparativo entre ciclos</div>
-          <h1>O comparativo aparece quando o segundo ciclo for importado.</h1>
-          <p className="muted">Hoje o Portal tem só {rotuloCiclo(ciclos[0])}. Importe as respostas de 2026/2 em CPA → Importar respostas: as notas de 2026/1, os comentários e os planos continuam exatamente como estão, e esta página passa a mostrar o que melhorou e o que piorou em cada curso.</p>
-        </div></div>
-      </>
-    )
+  if (ciclos.length < 2 || !a) return null
 
   const modalidades = [...new Set(base.cursos.map((c) => c.modalidade))].sort()
   const t = busca.trim().toLowerCase()
@@ -135,12 +126,10 @@ export default function Comparativo({ perfil, base, escopo }) {
 
   return (
     <>
-      <div className="cab">
-        <div className="txt">
-          <div className="eyebrow">Comparativo entre ciclos · todos os cursos</div>
-          <h1>{rotuloCiclo(a)} × {rotuloCiclo(b)}: o que melhorou e o que precisa de atenção.</h1>
-          <p className="muted">Mesma regra de cálculo nos dois ciclos: média de 1 a 5 de cada dimensão, só com o questionário do modelo de oferta do curso e sem o “Não sei / Não utilizo”. Satisfação Geral vai de 0 a 10. Variações menores que {fmtNota(LIMIAR)} contam como estáveis.</p>
-        </div>
+      <div className="cmp-cab">
+        <div className="eyebrow">Comparação entre ciclos · todos os cursos</div>
+        <h2>{rotuloCiclo(a)} × {rotuloCiclo(b)}: o que melhorou e o que precisa de atenção</h2>
+        <p className="muted small">Mesma regra de cálculo nos dois ciclos: média de 1 a 5 de cada dimensão, só com o questionário do modelo de oferta do curso e sem o “Não sei / Não utilizo”. Satisfação Geral vai de 0 a 10. Variações menores que {fmtNota(LIMIAR)} contam como estáveis.</p>
       </div>
 
       <div className="cmp-filtros">

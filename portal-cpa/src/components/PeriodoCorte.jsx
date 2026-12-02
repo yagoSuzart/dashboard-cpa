@@ -16,7 +16,9 @@ export default function PeriodoCorte({ ciclos, valor, onEscolher }) {
         ))}
       </div>
       <span className="pc-info">
-        {valor
+        {ciclos.length === 1
+          ? `Por enquanto só ${rotuloCiclo(ciclos[0])} está no Portal. O próximo ciclo aparece aqui assim que as respostas forem importadas em CPA → Importar respostas.`
+          : valor
           ? `Notas, comentários e planos de ${rotuloCiclo(valor)}.`
           : `Notas de ${rotuloCiclo(ciclos[0])} comparadas a ${rotuloCiclo(ciclos[1])}; comentários e planos de todos os ciclos.`}
       </span>

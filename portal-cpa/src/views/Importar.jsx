@@ -197,7 +197,7 @@ export default function Importar({ perfil, base }) {
         <div className="aviso ok" role="status">
           Importação gravada e conferida: {fmtInt(gravado.gravado.grupos)} grupos e {fmtInt(gravado.gravado.n)} notas no banco, iguais ao arquivo.
           {gravado.resumo && ` Ciclo ${ciclo.trim()}: ${fmtInt(gravado.resumo.cursos)} cursos com nota, ${fmtInt(gravado.resumo.turmas)} notas de turma, ${fmtInt(gravado.resumo.professores)} de professor, ${fmtInt(gravado.resumo.comentarios)} comentários e ${fmtInt(gravado.resumo.respondentes)} alunos.`}{' '}
-          <a href="#/comparativo" onClick={(e) => { e.preventDefault(); location.hash = '#/comparativo'; location.reload() }}>Abrir o comparativo entre ciclos</a> (a página recarrega para o novo ciclo aparecer no Período de corte).
+          <a href="#/inicio" onClick={(e) => { e.preventDefault(); try { localStorage.setItem('cpa.periodo', '') } catch { /* sem armazenamento */ } location.hash = '#/inicio'; location.reload() }}>Ver a Visão geral com os dois ciclos</a> (a página recarrega e o Período de corte fica em “Todas”).
         </div>
       )}
 

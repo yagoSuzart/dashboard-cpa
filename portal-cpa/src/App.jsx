@@ -32,7 +32,6 @@ import NucleoSetores from './views/NucleoSetores.jsx'
 import Agenda from './views/Agenda.jsx'
 import Feedback from './views/Feedback.jsx'
 import Importar from './views/Importar.jsx'
-import Comparativo from './views/Comparativo.jsx'
 import PeriodoCorte from './components/PeriodoCorte.jsx'
 import Admin from './views/Admin.jsx'
 import ProximaCPA from './views/ProximaCPA.jsx'
@@ -68,7 +67,7 @@ export default function App() {
   const [sessao, setSessao] = useState(undefined)
   const [perfil, setPerfil] = useState(null)
   const [baseBruta, setBase] = useState(null)
-  // Período de corte: '' = todas; senão o ciclo ('2026.2'). Sem escolha salva, o ciclo mais recente.
+  // Período de corte: '' = todas; senão o ciclo ('2026.2'). Sem escolha salva, todas.
   const [periodo, setPeriodo] = useState(() => { try { return localStorage.getItem('cpa.periodo') } catch { return null } })
   const [erro, setErro] = useState(null)
   const [rota, setRota] = useState(lerRota)
@@ -119,7 +118,8 @@ export default function App() {
     }
   }, [userId])
 
-  const cicloSel = baseBruta ? (periodo === '' && baseBruta.ciclos.length > 1 ? null : baseBruta.ciclos.includes(periodo) ? periodo : baseBruta.ciclos[0]) : null
+  // Sem escolha salva (ou "Todas"): todos os ciclos
+  const cicloSel = baseBruta ? (baseBruta.ciclos.includes(periodo) ? periodo : baseBruta.ciclos.length > 1 ? null : baseBruta.ciclos[0]) : null
   const base = useMemo(() => {
     if (!baseBruta) return null
     const b = baseDoPeriodo(baseBruta, cicloSel)
@@ -197,7 +197,6 @@ export default function App() {
           itens: [
             ...(ESCREVE_PLANO.includes(r) && temCursos ? [{ k: 'montar', t: 'Montar planos' }] : []),
             { k: 'inicio', t: 'Visão geral' },
-            { k: 'comparativo', t: 'Comparativo entre ciclos' },
             { k: 'executiva', t: 'Visão executiva' },
             { k: 'curso', t: 'Cursos' },
             { k: 'q', t: 'Questionários' },
@@ -296,7 +295,6 @@ export default function App() {
       <main className="conteudo" key={cicloSel || 'todas'}>
         {aviso && <div className="aviso ok" role="status" onClick={() => setAviso(null)}>{aviso}</div>}
         {atual === 'inicio' && <Inicio {...props} />}
-        {atual === 'comparativo' && <Comparativo {...props} />}
         {atual === 'executiva' && <Executiva {...props} />}
         {atual === 'curso' && <Curso {...props} />}
         {atual === 'q' && <Questionario6 {...props} key={codQ || 'cd'} cod={codQ || 'cd'} param={paramQ} renderPlano={planoNoQuestionario} />}

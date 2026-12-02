@@ -5,6 +5,7 @@ import { contarComentarios, rotuloCiclo } from '../lib/dados.js'
 import { fmtNota, fmtInt, numOuNada } from '../lib/cpa.js'
 import { BarraNota, Anel, Erro } from '../components/ui.jsx'
 import AvisoEntregas from '../components/AvisoEntregas.jsx'
+import ComparacaoCiclos from '../components/ComparacaoCiclos.jsx'
 import { BotaoPdf } from '../components/BotoesPdf.jsx'
 
 const QUEM = {
@@ -194,6 +195,7 @@ export default function Inicio({ perfil, base, escopo, planos }) {
           </div>
         </section>
       )}
+      {!base.ciclo && <ComparacaoCiclos perfil={perfil} base={base} escopo={escopo} />}
     </>
   )
 }
