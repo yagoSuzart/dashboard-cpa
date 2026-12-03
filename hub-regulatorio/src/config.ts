@@ -34,6 +34,8 @@ export const CONFIG = {
     { nome: 'Consult', url: 'https://hub-regulatorio-unifecaf.yago-brito.workers.dev/' },
     { nome: 'Visita virtual dos polos', url: 'https://paulosantos-art.github.io/visita-virtual-polos/login.html' },
     { nome: 'Metas institucionais', url: 'https://hub-regulatorio-unifecaf.netlify.app/' },
+    { nome: 'Horários UniFECAF', url: 'https://unifecaf-horario.netlify.app/' },
+    { nome: 'Avaliação e apontamentos', url: 'https://sistema-avaliacao-apontamentos.netlify.app/' },
   ],
 
   // Regras de leitura dos conceitos do MEC (1 a 5).
