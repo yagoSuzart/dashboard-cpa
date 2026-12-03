@@ -1,6 +1,7 @@
 // Publicação como Cloudflare Worker só com arquivos estáticos (sem backend). Ver README.
 // ATENÇÃO: o "name" define o endereço: <name>.yago-brito.workers.dev.
-// "hub-regulatorio-unifecaf" é o endereço do Consult atual; publicar com esse nome SUBSTITUI o Consult.
+// "hub-regulatorio-unifecaf" é o endereço do portal atual e "consult-regulatorio" é o do Consult;
+// publicar com um desses nomes SUBSTITUI o que está lá.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hub-regulatorio-v2",

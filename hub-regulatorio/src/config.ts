@@ -31,7 +31,7 @@ export const CONFIG = {
 
   // Atalhos para sistemas externos (menu lateral).
   atalhos: [
-    { nome: 'Consult', url: 'https://hub-regulatorio-unifecaf.yago-brito.workers.dev/' },
+    { nome: 'Consult', url: 'https://consult-regulatorio.yago-brito.workers.dev/#graduacao' },
     { nome: 'Visita virtual dos polos', url: 'https://paulosantos-art.github.io/visita-virtual-polos/login.html' },
     { nome: 'Metas institucionais', url: 'https://hub-regulatorio-unifecaf.netlify.app/' },
     { nome: 'Horários UniFECAF', url: 'https://unifecaf-horario.netlify.app/' },

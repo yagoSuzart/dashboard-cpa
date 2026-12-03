@@ -87,9 +87,10 @@ Regras do código:
 
 ## Publicar no Cloudflare (Worker com static assets)
 
-> ⚠️ **O nome do Worker define o endereço.** Hoje `hub-regulatorio-unifecaf.yago-brito.workers.dev` é o **Consult**.
-> O `wrangler.jsonc` usa o nome **`hub-regulatorio-v2`** para **não sobrescrever** o Consult.
-> Só troque para `hub-regulatorio-unifecaf` quando decidir substituir o Consult.
+> ⚠️ **O nome do Worker define o endereço.** Hoje `hub-regulatorio-unifecaf.yago-brito.workers.dev` é o **portal atual**
+> (a página de `portal-atual/index.html`) e o **Consult** fica em `consult-regulatorio.yago-brito.workers.dev`.
+> O `wrangler.jsonc` usa o nome **`hub-regulatorio-v2`** para **não sobrescrever** nenhum dos dois.
+> Só troque para `hub-regulatorio-unifecaf` quando o Hub novo for substituir o portal atual.
 
 ### Opção A: pelo terminal (wrangler)
 
