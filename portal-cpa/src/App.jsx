@@ -143,6 +143,20 @@ export default function App() {
   if (rota.rota === 'avaliar') return <AvaliarColaborador key={rota.param} codigo={rota.param} />
   // Retorno da CPA aos alunos: página pública por curso e modalidade (QR code / link do card-resumo do feedback)
   if (rota.rota === 'retorno') return <RetornoPublico key={rota.param} param={rota.param} />
+  // Resultado da CPA dos docentes com os comentários: página aberta, sem login (link enviado aos coordenadores)
+  if (rota.rota === 'docentes')
+    return (
+      <>
+        <header className="top">
+          <a href="#/" className="marca" aria-label="UniFECAF · Comissão Própria de Avaliação">
+            <img className="logo" src="/logo-unifecaf-branco.png" alt="UniFECAF" />
+            <span className="sep" aria-hidden="true" />
+            <span className="nome"><b>Comissão Própria de Avaliação</b><span>CPA 2026 · Docentes</span></span>
+          </a>
+        </header>
+        <main className="conteudo"><CpaDocentes aberta /></main>
+      </>
+    )
   // Perguntas da próxima CPA: página pública para os coordenadores (por modalidade)
   if (rota.rota === 'perguntas') return <PerguntasPublico param={rota.param} />
   // Página aberta da CPA ao vivo: é o que todos veem ao abrir o link do site, com ou sem login.

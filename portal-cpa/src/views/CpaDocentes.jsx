@@ -9,7 +9,7 @@ import { Carregando, Erro, Vazio } from '../components/ui.jsx'
 const cor = (v) => (v == null ? undefined : v >= 4.3 ? 'var(--green-ink)' : v >= 4 ? 'var(--blue-ink)' : 'var(--ember)')
 const sem = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-export default function CpaDocentes() {
+export default function CpaDocentes({ aberta = false }) {
   const [d, setD] = useState(null)
   const [erro, setErro] = useState(null)
   const [pergunta, setPergunta] = useState('')
@@ -17,8 +17,8 @@ export default function CpaDocentes() {
   const [todas, setTodas] = useState(false)
 
   useEffect(() => {
-    sb.rpc('colab_docentes_coordenacao').then(({ data, error }) => (error ? setErro(error) : setD(data)))
-  }, [])
+    sb.rpc(aberta ? 'colab_docentes_publico' : 'colab_docentes_coordenacao').then(({ data, error }) => (error ? setErro(error) : setD(data)))
+  }, [aberta])
 
   const grupos = useMemo(() => {
     const m = new Map()
@@ -44,7 +44,7 @@ export default function CpaDocentes() {
           <div className="eyebrow">CPA 2026 · Docentes</div>
           <h1>O que os professores disseram</h1>
           <p className="muted" style={{ fontSize: 15 }}>
-            Resultado da avaliação institucional respondida pelos docentes. A avaliação é anônima: os comentários aparecem exatamente como foram escritos, sem data, sem curso e sem nada que identifique quem escreveu, em ordem aleatória. Uso restrito à coordenação.
+            Resultado da avaliação institucional respondida pelos docentes. A avaliação é anônima: os comentários aparecem exatamente como foram escritos, sem data, sem curso e sem nada que identifique quem escreveu, em ordem aleatória.
           </p>
         </div>
       </div>
