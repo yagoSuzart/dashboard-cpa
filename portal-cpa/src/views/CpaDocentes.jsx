@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sb } from '../lib/dados.js'
 import { fmtInt, fmtNota } from '../lib/cpa.js'
+import { DIMS } from '../lib/proxima.js'
 import { Carregando, Erro, Vazio } from '../components/ui.jsx'
 
 const cor = (v) => (v == null ? undefined : v >= 4.3 ? 'var(--green-ink)' : v >= 4 ? 'var(--blue-ink)' : 'var(--ember)')
@@ -54,15 +55,27 @@ export default function CpaDocentes() {
         <div className="card"><div className="eyebrow">Recomendação</div><div className="num" style={{ fontSize: 40 }}>{d.media_recomenda != null ? String(d.media_recomenda).replace('.', ',') : '—'}</div><div className="small muted">nota média de 0 a 10</div></div>
       </div>
 
-      <section className="card">
-        <div className="card-h"><div className="t"><h2>Nota por eixo</h2><p className="muted small">Média de 1 a 5, sem o “Não sei”.</p></div></div>
-        <table className="tabela">
-          <tbody>
-            {(d.eixos || []).map((e) => (
-              <tr key={e.titulo}><td>{e.titulo}</td><td className="n" style={{ fontWeight: 700, color: cor(e.media) }}>{fmtNota(e.media)}</td></tr>
-            ))}
-          </tbody>
-        </table>
+      <section className="grid2">
+        <div className="card">
+          <div className="card-h"><div className="t"><h2>Nota por eixo</h2><p className="muted small">Média de 1 a 5, sem o “Não sei”.</p></div></div>
+          <table className="tabela">
+            <tbody>
+              {(d.eixos || []).map((e) => (
+                <tr key={e.titulo}><td>{e.titulo}</td><td className="n" style={{ fontWeight: 700, color: cor(e.media) }}>{fmtNota(e.media)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="card">
+          <div className="card-h"><div className="t"><h2>Nota por dimensão do SINAES</h2><p className="muted small">Média de 1 a 5 das perguntas de cada dimensão avaliadas pelos docentes.</p></div></div>
+          <table className="tabela">
+            <tbody>
+              {(d.dimensoes || []).map((x) => (
+                <tr key={x.dim}><td><b>D{x.dim}</b> · {DIMS[x.dim] || ''}</td><td className="n" style={{ fontWeight: 700, color: cor(x.media) }}>{fmtNota(x.media)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="grid2">

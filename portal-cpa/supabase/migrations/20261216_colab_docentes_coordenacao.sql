@@ -10,12 +10,12 @@ begin
   with camp as (select * from cpa_colab_campanhas order by aberta desc, criado_em desc limit 1),
   resp as (select r.* from cpa_colab_respostas r join camp c on c.id = r.campanha_id where r.publico = 'docente'),
   perg as (
-    select b->>'id' bloco, b->>'titulo' titulo, g->>'escala' escala, p->>'id' pid, p->>'texto' texto
+    select b->>'id' bloco, b->>'titulo' titulo, g->>'escala' escala, p->>'id' pid, p->>'texto' texto, nullif(p->>'dim', '')::int dim
     from camp c, jsonb_array_elements(coalesce(c.instrumento->'blocos', '[]')) b,
       jsonb_array_elements(b->'grupos') g, jsonb_array_elements(g->'perguntas') p
   ),
   notas as (
-    select pg.bloco, pg.titulo, pg.pid, pg.texto, (kv.value)::text::numeric v
+    select pg.bloco, pg.titulo, pg.pid, pg.texto, pg.dim, (kv.value)::text::numeric v
     from resp r cross join lateral jsonb_each(r.notas) kv join perg pg on pg.pid = kv.key
     where pg.escala = 'satisfacao' and (kv.value)::text::numeric between 1 and 5
   ),
@@ -38,6 +38,7 @@ begin
     'media_recomenda', (select round(avg(v), 1) from nps),
     'eixos', coalesce((select jsonb_agg(jsonb_build_object('titulo', titulo, 'media', m) order by m desc) from (select titulo, round(avg(v), 2) m from notas group by titulo) x), '[]'),
     'perguntas', coalesce((select jsonb_agg(jsonb_build_object('texto', texto, 'titulo', titulo, 'n', n, 'media', m) order by m desc) from (select pid, min(texto) texto, min(titulo) titulo, count(*) n, round(avg(v), 2) m from notas group by pid having count(*) >= 5) x), '[]'),
+    'dimensoes', coalesce((select jsonb_agg(jsonb_build_object('dim', dim, 'media', m, 'n', n) order by dim) from (select dim, round(avg(v), 2) m, count(*) n from notas where dim is not null group by dim having count(*) >= 5) x), '[]'),
     'comentarios', coalesce((select jsonb_agg(jsonb_build_object('pergunta', pergunta, 'texto', texto) order by o, ordem) from coment), '[]'),
     'atualizado_em', now()
   ) into resultado;
