@@ -8,6 +8,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 //     (exige a migration 20261201120000_cursos_vagas_atuais.sql aplicada ANTES).
 //  4. CORS: responde ao preflight (OPTIONS) sem sincronizar e devolve os cabeçalhos
 //     que o navegador exige para o botão "Atualizar base" ler o resultado.
+// Versão 11 (16/12/2026): CURSOS passam a ser lidos pela exportação CSV "de verdade"
+//  (/export?format=csv), que traz o texto exatamente como aparece na planilha.
+//  A exportação gviz adivinha um tipo por coluna e APAGA as células que não batem
+//  com ele: na coluna CC (quase toda numérica) o "S/C" chegava vazio e o site
+//  mostrava "—". Se a exportação falhar, cai de volta no gviz (comportamento antigo).
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -86,6 +91,20 @@ async function fetchSheet(name: string): Promise<string[][]> {
   return fetchCsv(csvUrl(name), name);
 }
 
+// Aba "INFORMAÇÕES CURSOS ATIVOS" (gid fixo da aba; muda só se a aba for apagada e recriada).
+const CURSOS_GID = "1325622499";
+
+// Exportação CSV sem inferência de tipo: preserva "S/C", "-" e outros textos em
+// colunas majoritariamente numéricas. Fallback para o gviz se algo der errado.
+async function fetchCursosSheet(): Promise<{ rows: string[][]; fonte: string }> {
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${CURSOS_GID}`;
+    return { rows: await fetchCsv(url, "INFORMAÇÕES CURSOS ATIVOS (export)"), fonte: "export" };
+  } catch (_e) {
+    return { rows: await fetchSheet("INFORMAÇÕES CURSOS ATIVOS"), fonte: "gviz" };
+  }
+}
+
 // Encontra a linha de cabeçalho procurando a célula exata informada (robusto a linhas em branco no topo)
 function findHeaderIdx(rows: string[][], headerCell: string): number {
   return rows.findIndex((r) => r.some((c) => (c ?? "").trim().toUpperCase() === headerCell.toUpperCase()));
@@ -147,7 +166,7 @@ Deno.serve(async (req: Request) => {
   // sumir ou os dados vierem claramente trocados, a sincronização ABORTA antes
   // de apagar qualquer coisa e a base atual é preservada.
   try {
-    const all = await fetchSheet("INFORMAÇÕES CURSOS ATIVOS");
+    const { rows: all, fonte } = await fetchCursosSheet();
     const hi = all.findIndex((r) => r.some((c) => norm(c) === "HABILITAÇÃO") && r.some((c) => norm(c) === "CURSO"));
     if (hi === -1) throw new Error('Cabeçalho (CURSO / HABILITAÇÃO) não encontrado na planilha de cursos — sincronização abortada.');
     const h = all[hi].map(norm);
@@ -258,6 +277,7 @@ Deno.serve(async (req: Request) => {
     if (ins.error) throw ins.error;
     const guiaRestaurados = await reapplyLinkOverrides(supabase, "cursos", "codigo_emec", "link_guia_curso", "link_overrides_curso_guia", "codigo_emec");
     results.cursos_ativos = payload.length;
+    results.cursos_fonte = fonte;
     results.cursos_guias_restaurados = guiaRestaurados;
   } catch (e) {
     errors.push(`cursos_ativos: ${e instanceof Error ? e.message : String(e)}`);
