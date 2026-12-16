@@ -36,10 +36,11 @@ import PeriodoCorte from './components/PeriodoCorte.jsx'
 import Admin from './views/Admin.jsx'
 import ProximaCPA from './views/ProximaCPA.jsx'
 import Colaboradores from './views/Colaboradores.jsx'
+import CpaDocentes from './views/CpaDocentes.jsx'
 import AvaliarColaborador from './views/AvaliarColaborador.jsx'
 import PlanoNoQuestionario from './components/PlanoNoQuestionario.jsx'
 import { LE_PROPOSTA } from './lib/proxima.js'
-import { VE_COLAB } from './lib/colaboradores.js'
+import { VE_COLAB, VE_CPA_DOCENTES } from './lib/colaboradores.js'
 import { GERE_AO_VIVO } from './lib/aoVivo.js'
 import { podeVerAgenda, verificarCumprimentoEntrega } from './lib/agenda.js'
 import { CATEGORIAS_PLANO, ESCREVE_PLANO, SEM_PLANO_DO_COORDENADOR } from './lib/planos.js'
@@ -227,6 +228,7 @@ export default function App() {
             ...(GERE_AO_VIVO.includes(r) ? [{ k: 'ao-vivo', t: 'Atualizar números da CPA' }] : []),
             ...(LE_PROPOSTA.includes(r) ? [{ k: 'proxima', t: 'Próxima CPA' }] : []),
             ...(VE_COLAB.includes(r) ? [{ k: 'colaboradores', t: 'CPA Docentes e Administrativo' }] : []),
+            ...(VE_CPA_DOCENTES.includes(r) ? [{ k: 'cpa-docentes', t: 'CPA Docentes · resultados e comentários' }] : []),
             ...(podeImportar ? [{ k: 'importar', t: 'Importar respostas' }] : []),
             ...(r === 'admin' ? [{ k: 'admin', t: 'Administração' }] : []),
           ],
@@ -320,6 +322,7 @@ export default function App() {
         {atual === 'admin' && <Admin {...props} />}
         {atual === 'proxima' && <ProximaCPA {...props} />}
         {atual === 'colaboradores' && <Colaboradores {...props} />}
+        {atual === 'cpa-docentes' && <CpaDocentes {...props} />}
       </main>
     </>
   )

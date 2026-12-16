@@ -6,6 +6,8 @@ import { sb } from './dados.js'
 
 export const VE_COLAB = ['admin', 'diretor_cpa', 'pro_reitoria']
 export const GERE_COLAB = ['admin', 'diretor_cpa']
+// Resultado dos docentes (números e comentários) para a coordenação: mesma lista da função colab_docentes_coordenacao
+export const VE_CPA_DOCENTES = ['admin', 'diretor_cpa', 'pro_reitoria', 'comissao_cpa', 'coordenador', 'diretor_nucleo']
 
 export const PUBLICOS = {
   docente: { t: 'Corpo docente', curto: 'Docentes', eu: 'Sou professor(a)' },
