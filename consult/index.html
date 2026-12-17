@@ -188,6 +188,7 @@ td.c-main .sub{display:block;font-weight:400;font-size:11.5px;color:var(--muted)
 tr.clickable td.c-main{color:var(--theme)}
 td.c-num{text-align:center;font-variant-numeric:tabular-nums}
 th.c-num{text-align:center!important}
+th.c-pdf{text-align:right!important}
 .dash{color:#B5BFCC}
 .tag{display:inline-flex;align-items:center;gap:5px;font:500 11px var(--font-mono);padding:3px 8px;border-radius:999px;white-space:nowrap;line-height:1.4}
 .tag.ok{background:var(--green-soft);color:var(--green-ink)}
@@ -293,6 +294,7 @@ th.c-num{text-align:center!important}
 .link-chip:hover{border-color:var(--blue);background:var(--blue-soft)}
 .link-chip.pdf{color:#A32D2D;border-color:#F1C9C9;background:#FDF3F3}
 .link-chip.pdf:hover{border-color:#A32D2D}
+td.c-pdf{width:1%;white-space:nowrap;text-align:right}
 .eval-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .eval-cell{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
 .eval-cell .n{font:700 20px var(--font-title);color:var(--navy)}
@@ -542,28 +544,28 @@ const FILTERS = [
      stats:[{label:'Polos em atividade',fn:r=>r.length},...['Sudeste','Sul','Nordeste','Centro-Oeste','Norte'].map(g=>({label:g,fn:r=>r.filter(x=>x.regiao===g).length}))]}},
   {id:'portarias',slug:'portarias',label:'Portarias e decretos',icon:'scale',table:'portarias_decretos',query:'order=resolucao_dcn_numero.asc',clickable:true,kind:'norma',theme:'#8a6d00',featuredTable:'marco_regulatorio',featuredTitle:'Novo Marco Regulatório',
    normaFields:{titulo:'resolucao_dcn_numero',descricao:'descricao',link:'link_acesso'},
-   cols:[['resolucao_dcn_numero','Norma','main'],['descricao','Descrição']],searchFields:['resolucao_dcn_numero','descricao'],
+   cols:[['resolucao_dcn_numero','Norma','main'],['descricao','Descrição'],['link_acesso','PDF','pdf']],searchFields:['resolucao_dcn_numero','descricao'],
    hero:{eyebrow:'Base normativa',title:'Portarias e decretos institucionais',text:'Normas cadastradas como referência regulatória institucional.',stats:[{label:'Normas cadastradas',fn:r=>r.length}]}},
   {id:'diplomas',slug:'diplomas',label:'Diplomas',icon:'file',table:'diplomas',query:'order=ano_publicacao.desc.nullslast',clickable:true,kind:'norma',theme:'#D81E52',
    normaFields:{titulo:'resolucao_numero',descricao:'assunto',link:'link_acesso'},
-   cols:[['resolucao_numero','Normas e Decretos','main'],['assunto','Assunto']],searchFields:['resolucao_numero','assunto'],
+   cols:[['resolucao_numero','Normas e Decretos','main'],['assunto','Assunto'],['link_acesso','PDF','pdf']],searchFields:['resolucao_numero','assunto'],
    hero:{eyebrow:'Expedição e registro',title:'Normas sobre diplomas',text:'Base legal cadastrada para emissão, registro e diploma digital, da mais recente para a mais antiga.',stats:[{label:'Normas cadastradas',fn:r=>r.length}]}},
   {id:'processo_seletivo',slug:'processo-seletivo',label:'Processo Seletivo',icon:'clip',table:'processo_seletivo',query:'order=norma.asc',clickable:true,kind:'norma',theme:'#E77B00',
    normaFields:{titulo:'norma',descricao:'descricao',link:'link_acesso'},
-   cols:[['norma','Norma','main'],['descricao','Descrição']],searchFields:['norma','descricao'],
+   cols:[['norma','Norma','main'],['descricao','Descrição'],['link_acesso','PDF','pdf']],searchFields:['norma','descricao'],
    hero:{eyebrow:'Ingresso e seleção',title:'Normas sobre processo seletivo',text:'Base legal cadastrada sobre critérios e processos de seleção para ingresso na educação superior.',stats:[{label:'Normas cadastradas',fn:r=>r.length}]}},
   {id:'parcerias',slug:'parcerias',label:'Doc\'s para Parcerias',icon:'brief',table:'parcerias_orgaos_publicos',query:'order=titulo.asc',clickable:true,kind:'norma',theme:'#0C8599',
    featuredTable:'reitoria_docs',featuredTitle:'Reitoria e Pró-Reitoria Acadêmica',
    folderLink:'https://drive.google.com/drive/folders/13CZjspc7s0Ut3eyDS7y7u730aPU4YvS3?usp=drive_link',
    folderLabel:'Ver pasta completa de documentação regulatória (todas as portarias por curso — autorização, reconhecimento e renovação)',
    normaFields:{titulo:'titulo',descricao:'descricao',link:'link_acesso'},
-   cols:[['titulo','Documento','main'],['descricao','Descrição']],searchFields:['titulo','descricao'],
+   cols:[['titulo','Documento','main'],['descricao','Descrição'],['link_acesso','PDF','pdf']],searchFields:['titulo','descricao'],
    hero:{eyebrow:'Institucional · Uso externo',title:'Documentos para parcerias',text:'Documentos institucionais usados em parcerias com prefeituras, empresas e órgãos públicos — autonomia, credenciamento e dados cadastrais da UniFECAF.',stats:[{label:'Documentos cadastrados',fn:r=>r.length}]}},
   {id:'diretrizes',slug:'dcn',label:'Consultar DCN',icon:'ext',external:true,externalUrl:'https://www.gov.br/mec/pt-br/cne/normas-classificadas-por-assunto/diretrizes-curriculares-cursos-de-graduacao',theme:'#5C3D99',
    hero:{eyebrow:'CNE/MEC · Consulta externa',title:'Consultar DCN — Diretrizes Curriculares Nacionais',text:'Diretrizes curriculares dos cursos de graduação, organizadas por assunto no site oficial do CNE/MEC.'}},
   {id:'regulamentos',slug:'regulamentos',label:'Regulamentos Internos',icon:'book',table:'regulamentos_internos',query:'order=titulo.asc',clickable:true,kind:'norma',theme:'#7A4E1D',
    normaFields:{titulo:'titulo',descricao:'descricao',link:'link_acesso'},
-   cols:[['titulo','Documento','main'],['descricao','Descrição']],searchFields:['titulo','descricao'],
+   cols:[['titulo','Documento','main'],['descricao','Descrição'],['link_acesso','PDF','pdf']],searchFields:['titulo','descricao'],
    hero:{eyebrow:'Institucional · Normas internas',title:'Regulamentos internos',text:'Regimento e regulamentos institucionais que orientam processos acadêmicos internos da UniFECAF.',stats:[{label:'Documentos cadastrados',fn:r=>r.length}]}}
 ];
 const byId=id=>FILTERS.find(f=>f.id===id);
@@ -751,6 +753,7 @@ function cellHtml(r,col){
     const ext=r.__extincao?' <span class="tag off">Em extinção</span>':'';
     return `<td class="c-main">${esc(clean(v))||DASH}${ext}${sub}</td>`;
   }
+  if(type==='pdf'){const u=safeUrl(v);return `<td class="c-pdf">${u?`<a class="link-chip pdf" href="${esc(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir PDF em nova aba">${icon('pdf')}PDF</a>`:'<span class="tag neutral">Sem PDF</span>'}</td>`}
   if(key==='link_curso_emec'){const u=safeUrl(v);return `<td>${u?`<a class="link-chip" href="${esc(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${icon('ext')}e-MEC</a>`:DASH}</td>`}
   if(key==='situacao_emec')return `<td>${isBlank(v)?DASH:`<span class="tag ${/^pendente/i.test(v)?'warn':'ok'}">${esc(v)}</span>`}</td>`;
   return `<td>${isBlank(v)?DASH:esc(v)}</td>`;
@@ -874,7 +877,7 @@ function applyFilterAndRender(){
     pagerWrap.innerHTML=`<button class="btn small" id="prevPage" ${currentPage<=1?'disabled':''}>‹ Anterior</button><span>Página ${currentPage} de ${pages}</span><button class="btn small" id="nextPage" ${currentPage>=pages?'disabled':''}>Próxima ›</button>`;
     $('prevPage').onclick=()=>{currentPage--;applyFilterAndRender()};$('nextPage').onclick=()=>{currentPage++;applyFilterAndRender()};
   }else pagerWrap.innerHTML='';
-  let html='<table class="data"><thead><tr>'+f.cols.map(c=>`<th class="${c[2]==='score'||c[2]==='num'?'c-num':''}">${esc(c[1])}</th>`).join('')+'</tr></thead><tbody>';
+  let html='<table class="data"><thead><tr>'+f.cols.map(c=>`<th class="${c[2]==='score'||c[2]==='num'?'c-num':c[2]==='pdf'?'c-pdf':''}">${esc(c[1])}</th>`).join('')+'</tr></thead><tbody>';
   pageRows.forEach(r=>{html+=`<tr${f.clickable?` class="clickable" tabindex="0" data-id="${esc(r.id)}"`:''}>`+f.cols.map(c=>cellHtml(r,c)).join('')+'</tr>'});
   tableHost.innerHTML=html+'</tbody></table>';
   if(f.clickable)tableHost.querySelectorAll('tr.clickable').forEach(tr=>{
